@@ -72,7 +72,7 @@ snippets stay out of the menu. type `@` before a word, like `@for`, to list only
 
 ### what's in it
 
-~ [rime](https://github.com/w0x7y/rime) colorscheme, switch variants in `lua/plugins/colorscheme.lua`\
+~ [rime](https://github.com/w0x7y/rime) colorscheme with a transparent background, starting in the variant `~/.local/state/rime/variant` names (rime or rime-frost). other variants are in `lua/plugins/colorscheme.lua`\
 ~ snacks.nvim for images, indent guides and highlighting other uses of the word under the cursor\
 ~ image files open as the picture, and markdown images show inline at up to 40x15 cells\
 ~ no picker plugin. `:` commands get a fuzzy menu as you type, and `:find` lists files with `fd`\
@@ -88,7 +88,7 @@ snippets stay out of the menu. type `@` before a word, like `@for`, to list only
 ~ the command line only shows while you type. messages show bottom right on the editor background for 4 seconds, `g<` brings the last one back\
 ~ treesitter indents and folds too. files open with every fold open. languages without treesitter indent rules fall back to vim's own: c# gets vim's c# indent, revo indents after `do`, `else` and open brackets and dedents `end`\
 ~ `:Undotree` browses the undo history, which survives closing the file\
-~ lualine shows `recording @q` while a macro records\
+~ lualine as rounded pills on the editor's background, like the tmux bar, the mode colored by mode. it shows `recording @q` while a macro records\
 ~ treesitter, lualine, gitsigns, autopairs, ts-autotag, render-markdown, lazydev\
 ~ [better-sql.nvim](https://github.com/w0x7y/better-sql.nvim) with a `supabase` connection read from `~/.pg_service.conf`
 
