@@ -33,6 +33,7 @@ require("plugins/vis-colorizer")
 require("plugins/vis-gitsigns").display = "background" -- "number" or "bar", "background"
 require("plugins/vis-gitsigns").opacity = 0.1 -- 0 = invisible, 1 = solid like before
 require("plugins/vis-cursor")
+require("plugins/vis-smartindent")
 local oil = require("plugins/vis-oil")
 -- oil's folder (not its temp file), else just the file name
 require("plugins/vis-modal").name = function(win)

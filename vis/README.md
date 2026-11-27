@@ -50,10 +50,11 @@ no `K`: the status line shows the cursor line's problem, and hover is `:lspc-hov
 ~ relative line numbers, the cursor line shows its own\
 ~ the terminal's cursor changes shape with the mode, like neovim: a block in normal mode, a bar in insert mode, an underline in visual, replace and operator-pending mode\
 ~ oil: `<leader>e` opens the file's folder as a buffer, again for the folder above it. dot folders come first, then folders, dot files and files. rename a line to rename the file, `dd` to delete it, add a line to create one (end it in `/` for a folder), and `:w` lists the changes on the bottom line and asks before doing them. `<Enter>` opens an entry\
+~ smart indent while typing ([vis-smartindent](https://github.com/w0x7y/vis-smartindent)): `<Enter>` adds a level after a line ending in an open bracket, `do`, `then`, `else` or (python, yaml) `:`, and splits `{|}` over three lines. a closing bracket, `end`, `else`, `fi` or `done` dedents its line to the block's opener\
 ~ format on save with stylua, clang-format, ruff, rustfmt, csharpier, prettier, zig fmt and revo fmt, all at 2 spaces, and goimports (or gofmt) for Go, which indents with tabs\
 ~ diagnostics underline the problem in its color: red error, yellow warning, blue info, cyan hint\
 ~ git signs against the index, updated as you type: added lines are green, changed lines blue, and the line below removed lines red. shown on the `number`, as a `bar` in the gap before the text, or as the `background` behind the number, picked in `visrc.lua` or with `:set gitsigns`: this config uses the `background`. the bar and background are the color faded into the theme's background by `opacity`, from 0 to 1: 0.1 here, set in `visrc.lua`, and 0.35 if unset. the index is read on open and save, so a `git add` from a shell shows after the next save\
-~ vis-lspc, vis-modal, vis-autoclose and vis-colorizer, copied into `plugins/`, their fixes marked `Local patch`. [vis-treesitter](https://github.com/w0x7y/vis-treesitter), [vis-semantic-tokens](https://github.com/w0x7y/vis-semantic-tokens), [vis-gitsigns](https://github.com/w0x7y/vis-gitsigns), [vis-cursor](https://github.com/w0x7y/vis-cursor) and [vis-oil](https://github.com/w0x7y/vis-oil) are our own (all collected in [vis-plugins](https://github.com/w0x7y/vis-plugins)) and work standalone on any vis config
+~ vis-lspc, vis-modal, vis-autoclose and vis-colorizer, copied into `plugins/`, their fixes marked `Local patch`. [vis-treesitter](https://github.com/w0x7y/vis-treesitter), [vis-semantic-tokens](https://github.com/w0x7y/vis-semantic-tokens), [vis-gitsigns](https://github.com/w0x7y/vis-gitsigns), [vis-cursor](https://github.com/w0x7y/vis-cursor), [vis-oil](https://github.com/w0x7y/vis-oil) and [vis-smartindent](https://github.com/w0x7y/vis-smartindent) are our own (all collected in [vis-plugins](https://github.com/w0x7y/vis-plugins)) and work standalone on any vis config
 
 the status line: mode, file, the cursor line's problem, the file's totals and line:col, each a rounded pill on the editor's background, the mode in blue
 
@@ -77,6 +78,6 @@ themes/                 rime and rime-frost
 lexers/revo.lua         revo highlighting
 plugins/                vis-treesitter, vis-semantic-tokens, vis-lspc, vis-modal,
                         vis-autoclose, vis-colorizer, vis-gitsigns, vis-cursor,
-                        vis-oil, style-compat.lua
+                        vis-oil, vis-smartindent, style-compat.lua
 screenshots/            the pictures in this README
 ```

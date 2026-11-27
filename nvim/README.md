@@ -86,7 +86,7 @@ snippets stay out of the menu. type `@` before a word, like `@for`, to list only
 ~ diagnostics show in full under the cursor's line and nowhere else\
 ~ neovim 0.12's new message ui, so no "press ENTER" prompts\
 ~ the command line only shows while you type. messages show bottom right on the editor background for 4 seconds, `g<` brings the last one back\
-~ treesitter indents and folds too. files open with every fold open\
+~ treesitter indents and folds too. files open with every fold open. languages without treesitter indent rules fall back to vim's own: c# gets vim's c# indent, revo indents after `do`, `else` and open brackets and dedents `end`\
 ~ `:Undotree` browses the undo history, which survives closing the file\
 ~ lualine shows `recording @q` while a macro records\
 ~ treesitter, lualine, gitsigns, autopairs, ts-autotag, render-markdown, lazydev\
