@@ -41,7 +41,8 @@ local palettes = {
 		steel     = '#5f7090', -- base0F
 	},
 }
-local c = palettes[tostring(... or ''):match('rime%-frost$') and 'rime-frost' or 'rime']
+local frost = tostring(... or ''):match('rime%-frost$')
+local c = palettes[frost and 'rime-frost' or 'rime']
 
 -- Blends a towards b by t, rounding half up, as rime does
 local function mix(a, b, t)
@@ -60,6 +61,8 @@ c.diag_error  = mix(c.red, c.bg, 0.9)
 c.diag_warn   = mix(c.yellow, c.bg, 0.9)
 c.diag_info   = mix(c.blue, c.bg, 0.9)
 c.diag_hint   = mix(c.cyan, c.bg, 0.9)
+-- rime's sidebar shade: darker than the editor on rime, lighter on frost
+c.bg_dark     = frost and mix(c.bg, '#ffffff', 0.5) or mix(c.bg, '#000000', 0.18)
 
 local function fg(name, attrs)
 	return 'fore:' .. c[name] .. (attrs and ',' .. attrs or '')
@@ -87,8 +90,10 @@ if not getmetatable(lexers) then
 end
 
 -- editor UI
-lexers.STYLE_DEFAULT = 'fore:' .. c.fg .. ',back:' .. c.bg
-lexers.STYLE_NOTHING = 'back:' .. c.bg
+-- back:default: no editor background, so the terminal's glass (ghostty's
+-- background-opacity and swayfx blur) shows through
+lexers.STYLE_DEFAULT = 'fore:' .. c.fg .. ',back:default'
+lexers.STYLE_NOTHING = 'back:default'
 lexers.STYLE_CURSOR = 'fore:' .. c.bg .. ',back:' .. c.muted -- secondary cursors
 lexers.STYLE_CURSOR_PRIMARY = 'fore:' .. c.bg .. ',back:' .. c.fg
 lexers.STYLE_CURSOR_LINE = 'back:' .. c.bg_alt
@@ -97,8 +102,9 @@ lexers.STYLE_COLOR_COLUMN = 'back:' .. c.colorcolumn .. ',keep_attribute'
 lexers.STYLE_SELECTION = 'back:' .. c.bg_sel .. ',keep_attribute'
 lexers.STYLE_LINENUMBER = fg('comment')
 lexers.STYLE_LINENUMBER_CURSOR = fg('fg_bright', 'bold')
-lexers.STYLE_STATUS = 'fore:' .. c.comment .. ',back:' .. c.bg_alt
-lexers.STYLE_STATUS_FOCUSED = 'fore:' .. c.muted .. ',back:' .. c.bg_alt
+-- no fill of its own: vis-modal's pills sit on the editor's background
+lexers.STYLE_STATUS = 'fore:' .. c.comment .. ',back:default'
+lexers.STYLE_STATUS_FOCUSED = 'fore:' .. c.muted .. ',back:default'
 lexers.STYLE_SEPARATOR = fg('border')
 lexers.STYLE_INFO = fg('fg')
 lexers.STYLE_EOF = fg('bg_sel')
@@ -107,10 +113,20 @@ lexers.STYLE_WHITESPACE = fg('whitespace')
 -- syntax (vis tag -> rime syntax role)
 lexers.STYLE_COMMENT = fg('comment', 'italics')
 lexers.STYLE_STRING = fg('green')
+lexers.STYLE_STRING_ESCAPE = fg('cyan')
+lexers.STYLE_STRING_SPECIAL = fg('cyan')
 lexers.STYLE_NUMBER = fg('pink')
-lexers.STYLE_KEYWORD = fg('violet') -- vis has one keyword tag, so if/for/return too
+lexers.STYLE_BOOLEAN = fg('pink')
+lexers.STYLE_KEYWORD = fg('violet')
+lexers.STYLE_KEYWORD_CONDITIONAL = fg('red', 'bold')
+lexers.STYLE_KEYWORD_REPEAT = fg('yellow')
+lexers.STYLE_KEYWORD_RETURN = fg('red')
+lexers.STYLE_KEYWORD_EXCEPTION = fg('red')
+lexers.STYLE_KEYWORD_DIRECTIVE = fg('yellow')
 lexers.STYLE_IDENTIFIER = fg('fg') -- variable
 lexers.STYLE_OPERATOR = fg('muted')
+lexers.STYLE_PUNCTUATION = fg('steel')
+lexers.STYLE_PUNCTUATION_SPECIAL = fg('cyan')
 lexers.STYLE_ERROR = fg('red')
 lexers.STYLE_PREPROCESSOR = fg('yellow') -- keyword.directive
 lexers.STYLE_CONSTANT = fg('pink')
@@ -119,8 +135,13 @@ lexers.STYLE_VARIABLE = fg('fg')
 lexers.STYLE_VARIABLE_BUILTIN = fg('cyan')
 lexers.STYLE_FUNCTION = fg('blue')
 lexers.STYLE_FUNCTION_BUILTIN = fg('cyan')
+lexers.STYLE_FUNCTION_MACRO = fg('cyan')
+lexers.STYLE_CONSTRUCTOR = fg('cyan')
 lexers.STYLE_CLASS = fg('yellow') -- type
 lexers.STYLE_TYPE = fg('yellow')
+lexers.STYLE_TYPE_BUILTIN = fg('cyan')
+lexers.STYLE_MODULE = fg('yellow')
+lexers.STYLE_LIFETIME = fg('pink', 'italics')
 lexers.STYLE_LABEL = fg('yellow')
 lexers.STYLE_REGEX = fg('cyan') -- string.regexp
 lexers.STYLE_EMBEDDED = fg('cyan') -- punctuation.special
@@ -163,24 +184,25 @@ lexers.STYLE_TAG_DAY = fg('yellow') -- Taskpaper
 
 -- The plugins' colors. Themes load after the plugins; delete this part to keep theirs
 
--- vis-modal, like rime's lualine theme. STYLES is edited in place: modal holds a reference
+-- vis-modal's pills, like the tmux bar: the mode's colored by mode (as in nvim:
+-- normal blue, insert green, visual violet, replace red), the rest base02, and all
+-- base02 without focus. STYLES is edited in place: modal holds a reference
 local modal = package.loaded['plugins/vis-modal']
 if modal then
-	local function mode(accent)
-		return 'fore:' .. c.bg .. ',back:' .. c[accent] .. ',bold', 'fore:' .. c[accent] .. ',back:' .. c.bg_sel
+	local accents = {
+		[vis.modes.NORMAL] = c.blue,
+		[vis.modes.OPERATOR_PENDING] = c.blue,
+		[vis.modes.INSERT] = c.green,
+		[vis.modes.VISUAL] = c.violet,
+		[vis.modes.VISUAL_LINE] = c.violet,
+		[vis.modes.REPLACE] = c.red,
+	}
+	local pill = 'fore:' .. c.muted .. ',back:' .. c.bg_sel
+	for m, styles in pairs(modal.STYLES) do
+		styles.REGULAR = 'fore:' .. c.bg_dark .. ',back:' .. (accents[m] or c.blue) .. ',bold'
+		styles.INVERTED = pill
 	end
-	for m, accent in pairs({
-		[vis.modes.NORMAL] = 'blue',
-		[vis.modes.INSERT] = 'green',
-		[vis.modes.VISUAL] = 'violet',
-		[vis.modes.VISUAL_LINE] = 'violet',
-		[vis.modes.REPLACE] = 'red',
-		[vis.modes.OPERATOR_PENDING] = 'yellow',
-	}) do
-		modal.STYLES[m].REGULAR, modal.STYLES[m].INVERTED = mode(accent)
-	end
-	local inactive = 'fore:' .. c.comment .. ',back:' .. c.bg_alt
-	modal.STYLES.UNFOCUSED.REGULAR, modal.STYLES.UNFOCUSED.INVERTED = inactive, inactive
+	modal.STYLES.UNFOCUSED.REGULAR = pill
 end
 
 -- vis-lspc: problems underlined in their color, over any background

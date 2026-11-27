@@ -124,8 +124,11 @@ end
 -- There exist helper function to convert from one type into another
 -- aswell as helper to retrieve the current primary selection from a vis.window
 
+-- Local patch: percent-encode the path, a raw # (as in a C# folder) starts the URI's fragment
 local function path_to_uri(path)
-  return 'file://' .. path
+  return 'file://' .. path:gsub('[^%w/._~-]', function(c)
+    return string.format('%%%02X', c:byte())
+  end)
 end
 
 -- uri decode logic taken from
@@ -789,14 +792,11 @@ local function lspc_handle_goto_method_response(req, result)
 end
 
 local function lspc_handle_completion_method_response(win, result, old_pos)
-  if not result or type(result) ~= 'table' or not result.items then
+  -- Local patch: the spec allows a bare CompletionItem[] (OmniSharp sends one), which lspc took for none
+  local completions = type(result) == 'table' and (result.items or result)
+  if not completions or next(completions) == nil then
     lspc:warn('no completion available')
     return
-  end
-
-  local completions = result
-  if result.isIncomplete ~= nil then
-    completions = result.items
   end
 
   local choices = {}
@@ -1292,7 +1292,7 @@ local function lspc_open(ls, win, file)
 
   local params = {
     textDocument = {
-      uri = 'file://' .. file.path,
+      uri = path_to_uri(file.path), -- Local patch: was unencoded
       languageId = syntax_to_languageId(win.syntax),
       version = 0,
       text = file:content(0, file.size),
@@ -1341,11 +1341,13 @@ local function find_root_uri(ls, file_path)
 end
 
 local function ls_start(ls, init_options)
-  ls.fd = vis:communicate(ls.name, 'exec ' .. ls.conf.cmd)
-
   -- detect the workspace root
   -- Local patch: a buffer with no path (a message window) has no root
   ls.rootUri = vis.win.file and vis.win.file.path and find_root_uri(ls, vis.win.file.path)
+
+  -- Local patch: start the server in its root, OmniSharp ignores rootUri and scans its working folder
+  local cd = ls.rootUri and "cd '" .. uri_to_path(ls.rootUri):gsub("'", "'\\''") .. "' && " or ''
+  ls.fd = vis:communicate(ls.name, cd .. 'exec ' .. ls.conf.cmd)
 
   -- register the response handler
   vis.events.subscribe(vis.events.PROCESS_RESPONSE, function(name, event, code, msg)

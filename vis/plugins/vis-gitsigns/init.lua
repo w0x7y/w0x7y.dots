@@ -1,5 +1,12 @@
 -- vis-gitsigns: marks lines changed since the git index in the line numbers
-local style = require("plugins/style-compat")
+local ui = vis.ui
+
+local function define_style(win, id, spec)
+  if ui.style_define then
+    return ui:style_define(id, spec)
+  end
+  return win:style_define(id, spec)
+end
 
 local M = {}
 
@@ -18,7 +25,7 @@ M.max_size = 1024 * 1024 -- bigger files get no signs
 M.max_edits = 400 -- a diff that needs more edits is shown as one change
 
 -- One id, redefined per kind: applying a style copies it into the cells
-local STYLE = style.id(62)
+local STYLE = ui.style_push and ui:style_push() or 62
 
 -- By path: base (the index's lines) and the last diff's content, lines,
 -- marks (by line: "add" or "change") and removed
@@ -266,7 +273,7 @@ vis.events.subscribe(vis.events.UI_DRAW, function()
       end
       for kind, list in pairs(rows) do
         if #list > 0 then
-          style.define(win, STYLE, style_for(M.displays[display], M.colors[kind]))
+          define_style(win, STYLE, style_for(M.displays[display], M.colors[kind]))
           for _, y in ipairs(list) do
             for x = first, last do
               win:style_pos(STYLE, x, y)

@@ -26,6 +26,7 @@ vis.ftdetect.filetypes.revo = { ext = { "%.rv$", "%.revo$" }, utility = { "^revo
 
 -- Plugins
 
+require("plugins/vis-treesitter")
 require("plugins/vis-modal") -- status line
 require("plugins/vis-autoclose")
 require("plugins/vis-colorizer")
@@ -33,8 +34,12 @@ require("plugins/vis-gitsigns").display = "background" -- "number" or "bar", "ba
 require("plugins/vis-gitsigns").opacity = 0.1 -- 0 = invisible, 1 = solid like before
 require("plugins/vis-cursor")
 local oil = require("plugins/vis-oil")
-require("plugins/vis-modal").name = oil.folder -- oil's folder, not its temp file
+-- oil's folder (not its temp file), else just the file name
+require("plugins/vis-modal").name = function(win)
+  return oil.folder(win) or (win.file.name and win.file.name:match("[^/]*$"))
+end
 require("config/lsp") -- before the keys: it unmaps lspc's <Space>e
+require("plugins/vis-semantic-tokens")
 require("config/diagnostics")
 require("config/format")
 

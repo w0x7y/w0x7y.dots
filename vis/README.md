@@ -1,21 +1,22 @@
 # vis, w0x7y special
 
-my [vis](https://github.com/martanne/vis) config. [rime](https://github.com/w0x7y/rime) colors, lsp and [revo](https://github.com/if-not-nil/revo) support
+my [vis](https://github.com/martanne/vis) config. [rime](https://github.com/w0x7y/rime) colors, tree-sitter, lsp and [revo](https://github.com/if-not-nil/revo) support
 
-![vis with rime: git signs tinted behind the line numbers of unsaved edits, an undefined global underlined and its warning on the status line](screenshots/rime.png)
+![vis with rime: tree-sitter highlighting, git signs tinted behind the line numbers of unsaved edits, an undefined global underlined and its warning on the status line](screenshots/rime.png)
 
 a removed line (red), a changed line (blue) and three new lines (green) since the git index, and the cursor line's warning on the status line
 
 ### install
 
-needs vis `0.9` or a later git build, `git`, `fd` and `fzf`. the cursor shapes need a build after `0.9`
+needs vis `0.9` or a later git build, `git`, `fd`, `fzf`, a C compiler, `libtree-sitter` and the Lua headers matching your vis build. the cursor shapes need a build after `0.9`
 
 ```sh
 git clone https://github.com/w0x7y/w0x7y.dots
 cp -r w0x7y.dots/vis ~/.config/
+make -C ~/.config/vis/plugins/vis-treesitter
 ```
 
-language servers and formatters run from `$PATH`
+language servers and formatters run from `$PATH`. `vis-treesitter` reuses neovim's installed parsers and queries automatically if present, and falls back to vis's lpeg lexers otherwise
 
 ### keys
 
@@ -45,16 +46,16 @@ no `K`: the status line shows the cursor line's problem, and hover is `:lspc-hov
 ### what's in it
 
 ~ rime or rime-frost, whichever `~/.local/state/rime/variant` says at startup\
+~ tree-sitter syntax highlighting ([vis-treesitter](https://github.com/w0x7y/vis-treesitter)) layered with lsp semantic tokens ([vis-semantic-tokens](https://github.com/w0x7y/vis-semantic-tokens)), matching neovim's rime roles\
 ~ relative line numbers, the cursor line shows its own\
 ~ the terminal's cursor changes shape with the mode, like neovim: a block in normal mode, a bar in insert mode, an underline in visual, replace and operator-pending mode\
 ~ oil: `<leader>e` opens the file's folder as a buffer, again for the folder above it. dot folders come first, then folders, dot files and files. rename a line to rename the file, `dd` to delete it, add a line to create one (end it in `/` for a folder), and `:w` lists the changes on the bottom line and asks before doing them. `<Enter>` opens an entry\
 ~ format on save with stylua, clang-format, ruff, rustfmt, csharpier, prettier, zig fmt and revo fmt, all at 2 spaces, and goimports (or gofmt) for Go, which indents with tabs\
 ~ diagnostics underline the problem in its color: red error, yellow warning, blue info, cyan hint\
 ~ git signs against the index, updated as you type: added lines are green, changed lines blue, and the line below removed lines red. shown on the `number`, as a `bar` in the gap before the text, or as the `background` behind the number, picked in `visrc.lua` or with `:set gitsigns`: this config uses the `background`. the bar and background are the color faded into the theme's background by `opacity`, from 0 to 1: 0.1 here, set in `visrc.lua`, and 0.35 if unset. the index is read on open and save, so a `git add` from a shell shows after the next save\
-~ vis-lspc, vis-modal, vis-autoclose and vis-colorizer, copied into `plugins/`, their fixes marked `Local patch`. vis-gitsigns, vis-cursor and vis-oil are our own, and so is `plugins/style-compat.lua`, which picks the style calls for vis 0.9 or a later build\
-~ vis-cursor and vis-oil depend on nothing else here: copy the folder into any vis config and `require` it
+~ vis-lspc, vis-modal, vis-autoclose and vis-colorizer, copied into `plugins/`, their fixes marked `Local patch`. [vis-treesitter](https://github.com/w0x7y/vis-treesitter), [vis-semantic-tokens](https://github.com/w0x7y/vis-semantic-tokens), [vis-gitsigns](https://github.com/w0x7y/vis-gitsigns), [vis-cursor](https://github.com/w0x7y/vis-cursor) and [vis-oil](https://github.com/w0x7y/vis-oil) are our own (all collected in [vis-plugins](https://github.com/w0x7y/vis-plugins)) and work standalone on any vis config
 
-the status line: mode, file, the cursor line's problem, the file's totals and line:col
+the status line: mode, file, the cursor line's problem, the file's totals and line:col, each a rounded pill on the editor's background, the mode in blue
 
 ```text
  NORMAL  open.lua  warning: Undefined global `nme`.          W1 H4  9:3
@@ -74,7 +75,8 @@ config/diagnostics.lua  diagnostics on the status line
 csharpier.json          csharpier's 2 space indent
 themes/                 rime and rime-frost
 lexers/revo.lua         revo highlighting
-plugins/                vis-lspc, vis-modal, vis-autoclose, vis-colorizer, vis-gitsigns,
-                        vis-cursor, vis-oil, style-compat.lua
+plugins/                vis-treesitter, vis-semantic-tokens, vis-lspc, vis-modal,
+                        vis-autoclose, vis-colorizer, vis-gitsigns, vis-cursor,
+                        vis-oil, style-compat.lua
 screenshots/            the pictures in this README
 ```

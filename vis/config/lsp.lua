@@ -77,7 +77,7 @@ local servers = {
     syntaxes = { "csharp" },
     name = "omnisharp",
     cmd = "OmniSharp -z DotNet:enablePackageRestore=false --encoding utf-8 --languageserver",
-    roots = { "*.sln", "*.csproj", "omnisharp.json", "function.json" },
+    roots = { "*.sln", "*.slnx", "*.csproj", "omnisharp.json", "function.json" }, -- .slnx: .NET 10's default
   },
   {
     syntaxes = { "revo" },

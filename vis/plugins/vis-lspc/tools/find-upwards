@@ -12,7 +12,9 @@ while read -r glob; do
     cd "$BASEDIR"
 
     while [ "$PWD" != "/" ]; do
-        set -- "$glob"
+        # Local patch: unquoted so *.csproj expands, quoted it only matched a file named "*.csproj"
+        # shellcheck disable=SC2086
+        set -- $glob
 
         if [ -e "$1" ]; then
             echo "$PWD"
