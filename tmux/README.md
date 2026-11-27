@@ -1,6 +1,6 @@
 # tmux, w0x7y special
 
-my tmux config. [rime](https://github.com/w0x7y/rime) colors, a plain bar on top and alt keys that skip the prefix
+my tmux config. [rime](https://github.com/w0x7y/rime) colors, a bar of rounded pills on top and alt keys that skip the prefix
 
 ![tmux with rime: nvim and a shell side by side, three windows and the clock on the top bar](screenshots/tmux.png)
 
@@ -38,22 +38,27 @@ the mouse is off, so `prefix [` scrolls back. copy mode uses vi keys
 
 ### what's in it
 
-~ the bar sits on top, with windows on the left and the date and time on the right. no session name and no boxes\
-~ the current window's name turns blue, the rest stay gray, and a window that rings the bell turns pink\
+~ the bar sits on top, with windows on the left as rounded pills floating on the terminal and the date and time on the right. no session name\
+~ the current window's pill turns blue, the rest stay gray, and a window that rings the bell turns pink\
 ~ windows and panes count from 1, and windows renumber when one closes\
 ~ 50000 lines of scrollback. messages stay up for 2 seconds\
 ~ programs inside can set the system clipboard through tmux with OSC 52\
 ~ kitty's image protocol passes through, for `kitten icat` and yazi previews\
 ~ focus events reach programs inside, so nvim knows when you switch away and back\
 ~ extended keys in kitty. snacks.nvim then asks tmux for the terminal's name instead of asking kitty, whose reply would leak into nvim as keystrokes\
-~ `rime.conf` is rime's tmux port, unedited. `tmux.conf` changes the bar after loading it, so a newer `rime.conf` drops right in
+~ rime or rime-frost: `colors.conf` links to `colors-rime.conf` or `colors-rime-frost.conf`, which load rime's stock port and then the bar's colors. the theme script flips the link and reloads every running tmux\
+~ `rime.conf` and `rime-frost.conf` are rime's tmux ports, unedited, so newer ones drop right in
 
 ### layout
 
 ```text
-tmux.conf      options, keys, then the bar on top of rime
-rime.conf      rime's tmux colors, unedited
-screenshots/   the picture in this README
+tmux.conf               options, keys, then the bar's shape
+colors.conf             a link to the variant in use
+colors-rime.conf        rime: its port, then the bar's colors
+colors-rime-frost.conf  rime-frost: its port, then the bar's colors
+rime.conf               rime's tmux colors, unedited
+rime-frost.conf         rime-frost's tmux colors, unedited
+screenshots/            the picture in this README
 ```
 
 _license: [mit](../LICENSE)_
