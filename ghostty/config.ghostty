@@ -1,12 +1,19 @@
-window-padding-x = 5
-window-padding-y = 5
+window-padding-x = 10
+window-padding-y = 10
 window-padding-balance = true
 
-background-opacity = 0.8
+background-opacity = 0.62
+background-blur = true
+# fixes translucent light themes rendering too bright (Ghostty premultiplies in linear light)
+custom-shader = shaders/premul-fix.glsl
+custom-shader-animation = false
 
 font-size = 18
 font-family = "Maple Mono NF"
 
 notify-on-command-finish = unfocused
+cursor-style-blink = false
 
-theme = rime
+resize-overlay = never
+
+theme = light:rime-frost,dark:rime

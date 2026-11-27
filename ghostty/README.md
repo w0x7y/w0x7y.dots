@@ -13,17 +13,20 @@ cp -r w0x7y.dots/ghostty ~/.config/
 
 ### what's in it
 
-~ rime colors from `themes/rime`, rime's ghostty port, unedited\
+~ rime colors, following the system: `themes/rime` in dark mode and `themes/rime-frost` in light mode, rime's ghostty ports, unedited\
 ~ maple mono nf at size 18\
-~ the background is 80% opaque, so the wallpaper shows through a little\
-~ 5 points of padding, balanced so leftover space spreads evenly around the text\
-~ a desktop notification when a command finishes while ghostty isn't focused
+~ the background is 62% opaque and blurred, so the wallpaper shows through as frosted glass. `shaders/premul-fix.glsl` blends it in srgb, which stops light themes coming out too bright\
+~ 10 points of padding, balanced so leftover space spreads evenly around the text\
+~ a desktop notification when a command finishes while ghostty isn't focused\
+~ a steady cursor and no size overlay while resizing
 
 ### layout
 
 ```text
-config.ghostty   font, padding, opacity and notifications
-themes/rime      rime's colors
+config.ghostty            font, padding, opacity and notifications
+themes/rime               rime's dark colors
+themes/rime-frost         rime's light colors
+shaders/premul-fix.glsl   srgb blending for the translucent background
 ```
 
 _license: [mit](../LICENSE)_
