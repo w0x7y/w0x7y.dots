@@ -1,5 +1,8 @@
 fish_config theme choose rime
-set -g fish_greeting
+# Greet every new terminal with fastfetch (functions/fastfetch.fish picks the config)
+function fish_greeting
+    command -q fastfetch; and fastfetch
+end
 
 set -gx EDITOR vis
 set -gx BROWSER librewolf
