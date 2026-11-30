@@ -47,7 +47,7 @@ no `K`: the status line shows the cursor line's problem, and hover is `:lspc-hov
 ### what's in it
 
 ~ rime or rime-frost, whichever `~/.local/state/rime/variant` says at startup\
-~ tree-sitter syntax highlighting ([vis-treesitter](https://github.com/w0x7y/vis-treesitter)) layered with lsp semantic tokens ([vis-semantic-tokens](https://github.com/w0x7y/vis-semantic-tokens)), matching neovim's rime roles\
+~ tree-sitter syntax highlighting ([vis-treesitter](https://github.com/w0x7y/vis-treesitter)) layered with lsp semantic tokens ([vis-semantic-tokens](https://github.com/w0x7y/vis-semantic-tokens)), matching neovim's rime roles except parameters (peach) and macros (lime), which get colors of their own\
 ~ relative line numbers, the cursor line shows its own\
 ~ the terminal's cursor changes shape with the mode, like neovim: a block in normal mode, a bar in insert mode, an underline in visual, replace and operator-pending mode\
 ~ oil: `<leader>e` opens the file's folder as a buffer, again for the folder above it. dot folders come first, then folders, dot files and files. rename a line to rename the file, `dd` to delete it, add a line to create one (end it in `/` for a folder), and `:w` lists the changes on the bottom line and asks before doing them. `<Enter>` opens an entry\
@@ -57,6 +57,10 @@ no `K`: the status line shows the cursor line's problem, and hover is `:lspc-hov
 ~ indent guides ([vis-indent-guides](https://github.com/w0x7y/vis-indent-guides)): a `│` at each indent level, in rime's whitespace color\
 ~ git signs against the index, updated as you type: added lines are green, changed lines blue, and the line above removed lines red. shown on the `number`, as a `bar` in the gap before the text, as the `background` behind the number, or as a `sign`: a colored cell and a cell of the theme's `bg_alt` before the number, like gitsigns.nvim on a shaded sign column (removed lines get an underline instead, like its `▁`). a vis built with `plugins/vis-gitsigns/patches/text_pos.patch` draws its `┃` and `▁` instead of the solid cell and the underline, and shows the cursor line's last commit after it (`author, 5 days ago - summary`), like gitsigns.nvim's blame. picked in `visrc.lua` or with `:set gitsigns`: this config uses the `sign`, which widens the number column by two cells through `numberwidth`. the bar and background are the color faded into the theme's background by `opacity`, from 0 to 1: 0.1 here, set in `visrc.lua`, and 0.35 if unset. the index is read on open and save, so a `git add` from a shell shows after the next save\
 ~ vis-lspc, vis-modal, vis-autoclose and vis-colorizer, copied into `plugins/`, their fixes marked `Local patch`. [vis-treesitter](https://github.com/w0x7y/vis-treesitter), [vis-semantic-tokens](https://github.com/w0x7y/vis-semantic-tokens), [vis-gitsigns](https://github.com/w0x7y/vis-gitsigns), [vis-cursor](https://github.com/w0x7y/vis-cursor), [vis-oil](https://github.com/w0x7y/vis-oil), [vis-smartindent](https://github.com/w0x7y/vis-smartindent) and [vis-indent-guides](https://github.com/w0x7y/vis-indent-guides) are our own (all collected in [vis-plugins](https://github.com/w0x7y/vis-plugins)) and work standalone on any vis config
+
+![the same c++ with vis's lpeg lexer, with vis-treesitter, and with vis-semantic-tokens on top](screenshots/highlighting.png)
+
+what each layer adds: tree-sitter colors types, fields and parameter declarations, and clangd's semantic tokens mark macros, every use of a parameter and enum members
 
 the status line: mode, file, the cursor line's problem, the file's totals and line:col, each a rounded pill on the editor's background, the mode in blue
 

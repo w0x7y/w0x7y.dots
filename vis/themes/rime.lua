@@ -61,6 +61,10 @@ c.diag_error  = mix(c.red, c.bg, 0.9)
 c.diag_warn   = mix(c.yellow, c.bg, 0.9)
 c.diag_info   = mix(c.blue, c.bg, 0.9)
 c.diag_hint   = mix(c.cyan, c.bg, 0.9)
+-- Parameters and macros get hues no other role uses: peach between red and yellow,
+-- lime between yellow and green (the widest gap, so macros stand apart from calls)
+c.parameter   = mix(c.red, c.yellow, 0.5)
+c.macro       = mix(c.green, c.yellow, 0.5)
 -- rime's sidebar shade: darker than the editor on rime, lighter on frost
 c.bg_dark     = frost and mix(c.bg, '#ffffff', 0.5) or mix(c.bg, '#000000', 0.18)
 
@@ -132,10 +136,11 @@ lexers.STYLE_PREPROCESSOR = fg('yellow') -- keyword.directive
 lexers.STYLE_CONSTANT = fg('pink')
 lexers.STYLE_CONSTANT_BUILTIN = fg('cyan')
 lexers.STYLE_VARIABLE = fg('fg')
+lexers.STYLE_VARIABLE_PARAMETER = fg('parameter')
 lexers.STYLE_VARIABLE_BUILTIN = fg('cyan')
 lexers.STYLE_FUNCTION = fg('blue')
 lexers.STYLE_FUNCTION_BUILTIN = fg('cyan')
-lexers.STYLE_FUNCTION_MACRO = fg('cyan')
+lexers.STYLE_FUNCTION_MACRO = fg('macro')
 lexers.STYLE_CONSTRUCTOR = fg('cyan')
 lexers.STYLE_CLASS = fg('yellow') -- type
 lexers.STYLE_TYPE = fg('yellow')
