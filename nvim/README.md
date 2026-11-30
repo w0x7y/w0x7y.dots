@@ -84,7 +84,7 @@ snippets stay out of the menu. type `@` before a word, like `@for`, to list only
 ~ mason installs clangd, omnisharp, lua_ls, pyright, rust_analyzer, gopls, html, cssls, ts_ls, eslint and jsonls\
 ~ conform formats on save with stylua, csharpier, clang-format, ruff, rustfmt, goimports + gofumpt and prettier, all at 2 spaces except go, which gofmt keeps on tabs. csharpier gets its indent from `csharpier.json`\
 ~ `<Tab>` and `>>` indent 2 spaces in every filetype. python, rust, markdown and go don't switch to their own style\
-~ diagnostics show in full under the cursor's line and nowhere else\
+~ diagnostics show in full under the cursor's line and nowhere else, in normal mode only: insert, replace and visual mode hide them, as in vis\
 ~ neovim 0.12's new message ui, so no "press ENTER" prompts\
 ~ the command line only shows while you type. messages show bottom right on the editor background for 4 seconds, `g<` brings the last one back\
 ~ treesitter indents and folds too. files open with every fold open. languages without treesitter indent rules fall back to vim's own: c# gets vim's c# indent, revo indents after `do`, `else` and open brackets and dedents `end`\

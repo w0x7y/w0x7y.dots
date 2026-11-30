@@ -26,6 +26,15 @@ vim.diagnostic.config({
   virtual_lines = { current_line = true },
   severity_sort = true, -- the number column fits one sign, so show the worst
 })
+-- Diagnostics in normal mode only, as in vis: hidden in insert, replace, visual and select mode
+vim.api.nvim_create_autocmd("ModeChanged", {
+  callback = function()
+    local show = not vim.api.nvim_get_mode().mode:match("^[iRvVsS\22\19]")
+    if vim.diagnostic.is_enabled() ~= show then
+      vim.diagnostic.enable(show)
+    end
+  end,
+})
 
 -- Experimental 0.12 message/cmdline UI: no "Press ENTER" prompts.
 -- The command line only appears while typing; messages pop up bottom right and fade
