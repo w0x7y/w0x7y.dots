@@ -1,4 +1,4 @@
--- vis-treesitter: tree-sitter syntax highlighting for vis.
+-- vis-ts-highlight: tree-sitter syntax highlighting for vis.
 -- Reuses compiled tree-sitter .so parsers and highlights.scm queries (including
 -- Neovim's if installed) and falls back to vis's LPeg lexer for any language
 -- without a parser or query.
@@ -9,7 +9,7 @@ local source_dir = debug.getinfo(1, "S").source:sub(2):match("(.*/)") or "./"
 local loader = package.loadlib(source_dir .. "ts.so", "luaopen_ts")
 local ts = loader and loader()
 if not ts then
-  return { enabled = false, error = "vis-treesitter: ts.so not built (run make in " .. source_dir .. ")" }
+  return { enabled = false, error = "vis-ts-highlight: ts.so not built (run make in " .. source_dir .. ")" }
 end
 
 local home = os.getenv("HOME") or ""

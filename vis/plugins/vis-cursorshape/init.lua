@@ -1,4 +1,4 @@
--- vis-cursor: the terminal's cursor takes the mode's shape, as in Neovim.
+-- vis-cursorshape: the terminal's cursor takes the mode's shape, as in Neovim.
 -- vis paints the cursor as a cell; this shows the terminal's own cursor instead,
 -- which vis already moves to the primary cursor. Needs a vis build after 0.9
 local M = {}

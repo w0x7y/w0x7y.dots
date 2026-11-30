@@ -27,7 +27,7 @@ vis.ftdetect.filetypes.revo = { ext = { "%.rv$", "%.revo$" }, utility = { "^revo
 
 -- Plugins
 
-require("plugins/vis-treesitter")
+require("plugins/vis-ts-highlight")
 require("plugins/vis-modal") -- status line
 require("plugins/vis-autoclose")
 require("plugins/vis-colorizer")
@@ -43,7 +43,7 @@ do
   end
 end
 require("plugins/vis-indent-guides")
-require("plugins/vis-cursor")
+require("plugins/vis-cursorshape")
 require("plugins/vis-smartindent")
 local oil = require("plugins/vis-oil")
 -- oil's folder (not its temp file), else just the file name

@@ -138,7 +138,7 @@ local function reader(path)
 end
 
 -- Lines of code as { text, style } runs per line, colored like the buffer: tree-sitter
--- (vis-treesitter) or else vis's lexer, then the server's semantic tokens
+-- (vis-ts-highlight) or else vis's lexer, then the server's semantic tokens
 -- (vis-semantic-tokens) when the code comes from an open file (sem: { path, first byte }).
 -- The lines go together, so a comment or string spanning them stays one
 local function highlight(code, syntax, p, sem)
@@ -151,7 +151,7 @@ local function highlight(code, syntax, p, sem)
       end
     end
   end
-  local treesitter = find_module("vis-treesitter")
+  local treesitter = find_module("vis-ts-highlight")
   local ranges = treesitter and treesitter.styles_for and syntax and treesitter.styles_for(text, syntax)
   if ranges then
     paint(ranges)

@@ -1,5 +1,5 @@
 /*
- * vis-treesitter: minimal Lua C binding for libtree-sitter syntax highlighting.
+ * vis-ts-highlight: minimal Lua C binding for libtree-sitter syntax highlighting.
  * Supports Lua 5.1 - 5.4.
  */
 
