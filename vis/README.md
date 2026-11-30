@@ -2,13 +2,13 @@
 
 my [vis](https://github.com/martanne/vis) config. [rime](https://github.com/w0x7y/rime) colors, tree-sitter, lsp and [revo](https://github.com/if-not-nil/revo) support
 
-![vis with rime: tree-sitter highlighting, git signs tinted behind the line numbers of unsaved edits, an undefined global underlined and its warning on the status line](screenshots/rime.png)
+![vis with rime: git signs on a shaded strip before the line numbers, indent guides, an undefined global's warning after its line and the cursor line's blame](screenshots/rime.png)
 
-a removed line (red), a changed line (blue) and three new lines (green) since the git index, and the cursor line's warning on the status line
+a removed line (red), a changed line (blue) and three new lines (green) since the git index, an undefined global's warning after its line, indent guides, and the cursor line's last commit
 
 ### install
 
-needs vis `0.9` or a later git build, `git`, `fd`, `fzf`, a C compiler, `libtree-sitter` and the Lua headers matching your vis build. the cursor shapes need a build after `0.9`
+needs vis `0.9` or a later git build, `git`, `fd`, `fzf`, a C compiler, `libtree-sitter` and the Lua headers matching your vis build. the cursor shapes need a build after `0.9`. the git sign bar, indent guides, blame and problems after their line need vis with `win:text_pos`: on arch, build it from [vis-plugins' PKGBUILD](https://github.com/w0x7y/vis-plugins/blob/main/pkgbuild/PKGBUILD) (`makepkg -si`), which replaces `vis`. without it they're left out
 
 ```sh
 git clone https://github.com/w0x7y/w0x7y.dots
@@ -52,9 +52,10 @@ no `K`: the status line shows the cursor line's problem, and hover is `:lspc-hov
 ~ oil: `<leader>e` opens the file's folder as a buffer, again for the folder above it. dot folders come first, then folders, dot files and files. rename a line to rename the file, `dd` to delete it, add a line to create one (end it in `/` for a folder), and `:w` lists the changes on the bottom line and asks before doing them. `<Enter>` opens an entry\
 ~ smart indent while typing ([vis-smartindent](https://github.com/w0x7y/vis-smartindent)): `<Enter>` adds a level after a line ending in an open bracket, `do`, `then`, `else` or (python, yaml) `:`, and splits `{|}` over three lines. a closing bracket, `end`, `else`, `fi` or `done` dedents its line to the block's opener\
 ~ format on save with stylua, clang-format, ruff, rustfmt, csharpier, prettier, zig fmt and revo fmt, all at 2 spaces, and goimports (or gofmt) for Go, which indents with tabs\
-~ diagnostics underline the problem in its color: red error, yellow warning, blue info, cyan hint\
-~ git signs against the index, updated as you type: added lines are green, changed lines blue, and the line above removed lines red. shown on the `number`, as a `bar` in the gap before the text, as the `background` behind the number, or as a `sign`: a colored cell and a cell of the theme's `bg_alt` before the number, like gitsigns.nvim on a shaded sign column (removed lines get an underline instead, like its `▁`). a vis built with `plugins/vis-gitsigns/patches/text_pos.patch` (here installed as `~/.local/bin/vis`) draws its `┃` and `▁` instead of the solid cell and the underline. picked in `visrc.lua` or with `:set gitsigns`: this config uses the `sign`, which widens the number column by two cells through `numberwidth`. the bar and background are the color faded into the theme's background by `opacity`, from 0 to 1: 0.1 here, set in `visrc.lua`, and 0.35 if unset. the index is read on open and save, so a `git add` from a shell shows after the next save\
-~ vis-lspc, vis-modal, vis-autoclose and vis-colorizer, copied into `plugins/`, their fixes marked `Local patch`. [vis-treesitter](https://github.com/w0x7y/vis-treesitter), [vis-semantic-tokens](https://github.com/w0x7y/vis-semantic-tokens), [vis-gitsigns](https://github.com/w0x7y/vis-gitsigns), [vis-cursor](https://github.com/w0x7y/vis-cursor), [vis-oil](https://github.com/w0x7y/vis-oil) and [vis-smartindent](https://github.com/w0x7y/vis-smartindent) are our own (all collected in [vis-plugins](https://github.com/w0x7y/vis-plugins)) and work standalone on any vis config
+~ diagnostics underline the problem in its color: red error, yellow warning, blue info, cyan hint, and each line's worst problem follows the line as a pill tinted in that color, hidden in insert mode like the underlines\
+~ indent guides ([vis-indent-guides](https://github.com/w0x7y/vis-indent-guides)): a `│` at each indent level, in rime's whitespace color\
+~ git signs against the index, updated as you type: added lines are green, changed lines blue, and the line above removed lines red. shown on the `number`, as a `bar` in the gap before the text, as the `background` behind the number, or as a `sign`: a colored cell and a cell of the theme's `bg_alt` before the number, like gitsigns.nvim on a shaded sign column (removed lines get an underline instead, like its `▁`). a vis built with `plugins/vis-gitsigns/patches/text_pos.patch` draws its `┃` and `▁` instead of the solid cell and the underline, and shows the cursor line's last commit after it (`author, 5 days ago - summary`), like gitsigns.nvim's blame. picked in `visrc.lua` or with `:set gitsigns`: this config uses the `sign`, which widens the number column by two cells through `numberwidth`. the bar and background are the color faded into the theme's background by `opacity`, from 0 to 1: 0.1 here, set in `visrc.lua`, and 0.35 if unset. the index is read on open and save, so a `git add` from a shell shows after the next save\
+~ vis-lspc, vis-modal, vis-autoclose and vis-colorizer, copied into `plugins/`, their fixes marked `Local patch`. [vis-treesitter](https://github.com/w0x7y/vis-treesitter), [vis-semantic-tokens](https://github.com/w0x7y/vis-semantic-tokens), [vis-gitsigns](https://github.com/w0x7y/vis-gitsigns), [vis-cursor](https://github.com/w0x7y/vis-cursor), [vis-oil](https://github.com/w0x7y/vis-oil), [vis-smartindent](https://github.com/w0x7y/vis-smartindent) and [vis-indent-guides](https://github.com/w0x7y/vis-indent-guides) are our own (all collected in [vis-plugins](https://github.com/w0x7y/vis-plugins)) and work standalone on any vis config
 
 the status line: mode, file, the cursor line's problem, the file's totals and line:col, each a rounded pill on the editor's background, the mode in blue
 
@@ -62,7 +63,7 @@ the status line: mode, file, the cursor line's problem, the file's totals and li
  NORMAL  open.lua  warning: Undefined global `nme`.          W1 H4  9:3
 ```
 
-![rime-frost, with vis-colorizer showing its palette in color](screenshots/rime-frost.png)
+![rime-frost, with vis-colorizer showing its palette in color, indent guides and the cursor line's blame](screenshots/rime-frost.png)
 
 rime-frost, with vis-colorizer showing its palette in color
 
@@ -72,12 +73,13 @@ rime-frost, with vis-colorizer showing its palette in color
 visrc.lua               options, plugins and keys
 config/lsp.lua          language servers and lsp keys
 config/format.lua       format on save
-config/diagnostics.lua  diagnostics on the status line
+config/diagnostics.lua  diagnostics on the status line and after their line
 csharpier.json          csharpier's 2 space indent
 themes/                 rime and rime-frost
 lexers/revo.lua         revo highlighting
 plugins/                vis-treesitter, vis-semantic-tokens, vis-lspc, vis-modal,
                         vis-autoclose, vis-colorizer, vis-gitsigns, vis-cursor,
-                        vis-oil, vis-smartindent, style-compat.lua
+                        vis-oil, vis-smartindent, vis-indent-guides,
+                        style-compat.lua
 screenshots/            the pictures in this README
 ```

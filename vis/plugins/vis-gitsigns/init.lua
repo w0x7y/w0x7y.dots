@@ -25,6 +25,11 @@ M.opacity = 0.35 -- how much of the color a tint keeps, 0 to 1
 M.base = nil -- the background tints fade into, as #rrggbb: the theme sets it
 M.max_size = 1024 * 1024 -- bigger files get no signs
 M.max_edits = 400 -- a diff that needs more edits is shown as one change
+-- The cursor line's last commit after its end, like gitsigns.nvim's current_line_blame.
+-- Needs a vis with win:text_pos (patches/text_pos.patch)
+M.blame = false
+M.blame_style = "italics"
+M.blame_after = nil -- function(win, line): cells other text already takes after that line's end
 
 -- One id, redefined per kind: applying a style copies it into the cells
 local STYLE = ui.style_push and ui:style_push() or 62
@@ -156,10 +161,20 @@ local function compute(st, content)
     end
   end)
   st.content, st.lines, st.marks, st.removed = content, lines, marks, removed
+  st.blame = {} -- by line: the text, or false for none
 end
 
 local function quote(s)
   return "'" .. s:gsub("'", "'\\''") .. "'"
+end
+
+-- A path's folder, for git -C, and file name
+local function where(path)
+  local dir, name = path:match("^(.*)/([^/]+)$")
+  if not dir then
+    return ".", path
+  end
+  return dir == "" and "/" or dir, name
 end
 
 -- The file's version in the git index, if any
@@ -168,13 +183,8 @@ local function load_base(file)
   if not path then
     return
   end
-  local dir, name = path:match("^(.*)/([^/]+)$")
-  if not dir then
-    dir, name = ".", path
-  end
-  local git = io.popen(
-    "git -C " .. quote(dir == "" and "/" or dir) .. " show " .. quote(":./" .. name) .. " 2>/dev/null </dev/null"
-  )
+  local dir, name = where(path)
+  local git = io.popen("git -C " .. quote(dir) .. " show " .. quote(":./" .. name) .. " 2>/dev/null </dev/null")
   local text = git:read("a")
   local base = git:close() and split(text) or nil
   state[path] = { base = base }
@@ -212,6 +222,84 @@ vis.events.subscribe(vis.events.FILE_SAVE_POST, load_base)
 vis.events.subscribe(vis.events.FILE_CLOSE, function(file)
   if file.path then
     state[file.path] = nil
+  end
+end)
+
+-- "3 days ago" for a unix time
+local function ago(time)
+  local secs = os.time() - time
+  for _, unit in ipairs({ { 31536000, "year" }, { 2592000, "month" }, { 604800, "week" }, { 86400, "day" }, { 3600, "hour" }, { 60, "minute" } }) do
+    local n = math.floor(secs / unit[1])
+    if n >= 1 then
+      return n .. " " .. unit[2] .. (n > 1 and "s" or "") .. " ago"
+    end
+  end
+  return "just now"
+end
+
+-- "author, 3 days ago - summary" from git blame --porcelain, false if it has none
+local function blame_text(out)
+  local hash = out:match("^(%x+) ")
+  if not hash then
+    return false
+  elseif not hash:find("[^0]") then
+    return "Not committed yet"
+  end
+  local author, time = out:match("\nauthor ([^\n]*)"), tonumber(out:match("\nauthor%-time (%d+)"))
+  return string.format("%s, %s - %s", author, time and ago(time) or "?", out:match("\nsummary ([^\n]*)") or "")
+end
+
+-- By process name: the blame runs in flight
+local requests, serial = {}, 0
+
+-- Blames a line of the buffer as it is now, in the background. The text goes
+-- through a file: vis kills a process whose stdin it closes
+local function request_blame(file, st, line)
+  local tmp = os.tmpname()
+  local f = io.open(tmp, "w")
+  if not f then
+    return
+  end
+  f:write(st.content)
+  f:close()
+  local dir, name = where(file.path)
+  serial = serial + 1
+  local id = "vis-gitsigns-blame-" .. serial
+  local cmd = "git -C " .. quote(dir) .. " blame --porcelain -L " .. line .. ",+1 --contents " .. quote(tmp) .. " -- " .. quote(name)
+  local fd = vis:communicate(id, cmd)
+  if not fd then
+    os.remove(tmp)
+    return
+  end
+  -- fd stays referenced: vis kills the process when it's collected
+  requests[id] = { st = st, line = line, content = st.content, out = {}, tmp = tmp, fd = fd }
+  st.pending = id
+end
+
+vis.events.subscribe(vis.events.PROCESS_RESPONSE, function(name, kind, code, out)
+  local req = requests[name]
+  if not req then
+    return -- another plugin's process: returning a value would stop its handler
+  end
+  if kind == "STDOUT" then
+    req.out[#req.out + 1] = out
+  elseif kind == "EXIT" or kind == "SIGNAL" then
+    requests[name] = nil
+    os.remove(req.tmp)
+    local st = req.st
+    if st.pending == name then
+      st.pending = nil
+    end
+    if st.content == req.content then -- else the buffer changed: blame it again
+      st.blame[req.line] = kind == "EXIT" and code == 0 and blame_text(table.concat(req.out))
+    end
+    vis:redraw()
+  end
+end)
+
+vis.events.subscribe(vis.events.QUIT, function() -- quitting while a blame runs
+  for _, req in pairs(requests) do
+    os.remove(req.tmp)
   end
 end)
 
@@ -282,6 +370,26 @@ local function paint(win, spec, rows, x, last, text)
   end
 end
 
+-- Draws a line's blame two cells after its end (col, on its last row), or asks git for it
+local function blame_at(win, st, line, row, col)
+  local text = st.blame[line]
+  if text == nil then
+    if not st.pending then
+      request_blame(win.file, st, line)
+    end
+    return
+  end
+  col = col + 2 + (M.blame_after and M.blame_after(win, line) or 0)
+  local room = win.viewport.width - col
+  if text and room > 1 then
+    if (utf8.len(text) or #text) > room then -- cut with … at the window's edge
+      text = text:sub(1, (utf8.offset(text, room) or room) - 1) .. "…"
+    end
+    define_style(win, STYLE, M.blame_style)
+    win:text_pos(STYLE, win.width - win.viewport.width + col, row, text)
+  end
+end
+
 -- Styles sidebar cells: vis draws the sidebar after WIN_HIGHLIGHT
 vis.events.subscribe(vis.events.UI_DRAW, function()
   local display = M.displays[M.display] and M.display or "number"
@@ -290,7 +398,9 @@ vis.events.subscribe(vis.events.UI_DRAW, function()
     local reserved = reserve(win, st) -- takes effect next draw if the line count grew a digit
     local viewport = win.viewport
     local sidebar = win.width - viewport.width
-    if st and sidebar > 1 and sidebar >= reserved then
+    -- the cursor line, while the blame shows: normal mode in the focused window
+    local cursor = M.blame and win.text_pos and win == vis.win and vis.mode == vis.modes.NORMAL and win.selection.line
+    if st and sidebar >= reserved then
       local first, last = 0, sidebar - 2 -- the number; the gap is the last cell
       if display == "bar" then
         first, last = sidebar - 1, sidebar - 1
@@ -306,9 +416,14 @@ vis.events.subscribe(vis.events.UI_DRAW, function()
         if kind then
           table.insert(rows[kind], row)
         end
-        row = row + 1 + math.floor(width(st.lines[line] or "", tabwidth) / viewport.width)
+        local cells = width(st.lines[line] or "", tabwidth)
+        if line == cursor then
+          blame_at(win, st, line, row + math.floor(cells / viewport.width), cells % viewport.width)
+        end
+        row = row + 1 + math.floor(cells / viewport.width)
       end
-      if display == "sign" then -- cell 0 the bar, cell 1 the shade
+      if sidebar <= 1 then -- no line numbers: no signs
+      elseif display == "sign" then -- cell 0 the bar, cell 1 the shade
         local shade = M.shade and ",back:" .. M.shade or ""
         for kind, list in pairs(rows) do
           local color = M.colors[kind]

@@ -32,6 +32,8 @@ require("plugins/vis-autoclose")
 require("plugins/vis-colorizer")
 require("plugins/vis-gitsigns").display = "sign" -- "number", "bar", "background" or "sign"
 require("plugins/vis-gitsigns").opacity = 0.1 -- 0 = invisible, 1 = solid like before
+require("plugins/vis-gitsigns").blame = true -- the cursor line's last commit after its end
+require("plugins/vis-indent-guides")
 require("plugins/vis-cursor")
 require("plugins/vis-smartindent")
 local oil = require("plugins/vis-oil")

@@ -232,6 +232,13 @@ if gitsigns then
 	gitsigns.colors.removed = c.red
 	gitsigns.base = c.bg -- bar and background tints fade into it
 	gitsigns.shade = c.bg_alt -- the sign display's strip, one shade above the editor
+	gitsigns.blame_style = fg('comment', 'italics')
+end
+
+-- vis-indent-guides: rime's whitespace color, as nvim's indent guides
+local guides = package.loaded['plugins/vis-indent-guides']
+if guides then
+	guides.style = fg('whitespace')
 end
 
 -- vis-oil: folders in blue

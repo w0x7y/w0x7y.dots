@@ -1,5 +1,5 @@
 diff --git a/ui-terminal.c b/ui-terminal.c
-index 6c9a54f..bbfe1a8 100644
+index 6c9a54f..c402842 100644
 --- a/ui-terminal.c
 +++ b/ui-terminal.c
 @@ -296,20 +296,22 @@ vis_ui_window_style_set_pos(Win *win, int x, int y, u16 style_id)
@@ -8,9 +8,9 @@ index 6c9a54f..bbfe1a8 100644
  
 -VIS_INTERNAL void
 -ui_draw_string(Ui *tui, int x, int y, const char *str, uint16_t style_id)
-+/* draws str from x up to, not including, column end */
++/* draws str from x up to, not including, column end, over the cells' own style if keep */
 +static void
-+draw_string_until(Ui *tui, int x, int y, int end, const char *str, uint16_t style_id)
++draw_string_until(Ui *tui, int x, int y, int end, const char *str, uint16_t style_id, bool keep)
  {
  	assert(style_id < tui->style_count);
  
@@ -28,6 +28,15 @@ index 6c9a54f..bbfe1a8 100644
  		do next++; while (!ISUTF8(*next));
  		s64 length = next - str;
  		if (length <= 0) break;
+@@ -317,7 +319,7 @@ ui_draw_string(Ui *tui, int x, int y, const char *str, uint16_t style_id)
+ 		VisCellData  *data  = tui->cell_buffer.cells  + (y * tui->width) + x;
+ 		VisCellStyle *style = tui->cell_buffer.styles + (y * tui->width) + x++;
+ 
+-		*style = vis_cell_style_merge(default_style, tui->styles[style_id]);
++		*style = vis_cell_style_merge(keep ? *style : default_style, tui->styles[style_id]);
+ 
+ 		length = MIN(length, (s64)countof(data->data));
+ 		memory_copy(data->data, (void *)str, length);
 @@ -327,6 +329,21 @@ ui_draw_string(Ui *tui, int x, int y, const char *str, uint16_t style_id)
  	}
  }
@@ -35,7 +44,7 @@ index 6c9a54f..bbfe1a8 100644
 +VIS_INTERNAL void
 +ui_draw_string(Ui *tui, int x, int y, const char *str, uint16_t style_id)
 +{
-+	draw_string_until(tui, x, y, tui->width, str, style_id);
++	draw_string_until(tui, x, y, tui->width, str, style_id, false);
 +}
 +
 +VIS_INTERNAL bool
@@ -43,7 +52,7 @@ index 6c9a54f..bbfe1a8 100644
 +{
 +	bool result = Between(x, 0, win->width - 1) && Between(y, 0, win->height - 1);
 +	if (result)
-+		draw_string_until(&win->vis->ui, win->x + x, win->y + y, win->x + win->width, text, style_id);
++		draw_string_until(&win->vis->ui, win->x + x, win->y + y, win->x + win->width, text, style_id, true);
 +	return result;
 +}
 +
@@ -63,10 +72,10 @@ index 44764df..40babd9 100644
  VIS_INTERNAL void ui_window_options_set(Win *win, enum UiOption options);
  VIS_INTERNAL void ui_window_status(Vis *vis, Win *win, const char *status);
 diff --git a/vis-lua.c b/vis-lua.c
-index c0e774d..b5359c7 100644
+index c0e774d..1a7e7db 100644
 --- a/vis-lua.c
 +++ b/vis-lua.c
-@@ -2152,6 +2152,37 @@ vis_lua_window_style_pos(lua_State *L)
+@@ -2152,6 +2152,38 @@ vis_lua_window_style_pos(lua_State *L)
  	return 1;
  }
  
@@ -75,8 +84,9 @@ index c0e774d..b5359c7 100644
 + *
 + * Like @{style_pos}, independent of the file buffer: it draws over whatever is
 + * there, such as the line numbers, until the next redraw, so call it from the
-+ * `UI_DRAW` event. Each code point takes one cell, and the text is cut at the
-+ * window's edge.
++ * `UI_DRAW` event. The style is merged over the cells' own, as @{style_pos} does,
++ * so a cursor line's background stays unless the style sets one. Each code point
++ * takes one cell, and the text is cut at the window's edge.
 + * @function text_pos
 + * @tparam int id display style registered with @{style_define}
 + * @tparam int x 0-based x coordinate within Win, where (0,0) is the top left corner
@@ -104,7 +114,7 @@ index c0e774d..b5359c7 100644
  /***
   * Set window status line.
   *
-@@ -2239,6 +2270,7 @@ static const struct luaL_Reg window_funcs[] = {
+@@ -2239,6 +2271,7 @@ static const struct luaL_Reg window_funcs[] = {
  	{ "unmap", window_unmap },
  	{ "style", vis_lua_window_style },
  	{ "style_pos", vis_lua_window_style_pos },

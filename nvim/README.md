@@ -3,7 +3,7 @@
 my neovim config. one file per feature, [rime](https://github.com/w0x7y/rime) colors and [revo](https://github.com/if-not-nil/revo) support
 
 <p align="center">
-<img width="49%" alt="editing revo in rime, with inlay hints and a diagnostic" src="assets/1.png" />
+<img width="49%" alt="editing revo in rime, with inlay hints and git signs on a shaded strip" src="assets/1.png" />
 <img width="49%" alt="grep results in the quickfix list beside the netrw sidebar" src="assets/2.png" />
 </p>
 
