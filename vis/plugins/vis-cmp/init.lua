@@ -18,6 +18,13 @@ M.max_size = 512 * 1024 -- no buffer words from bigger files
 M.doc_width = 60 -- the docs panel's size
 M.doc_height = 14
 M.docs = false -- the docs panel opens with the menu; <C-space> toggles it
+-- Parts to turn off
+M.auto = true -- opens as you type; false: only <C-space> opens it
+M.sources = { lsp = true, path = true, buffer = true }
+M.details = true -- signatures after names and the docs' detail line; false: bare names, each once
+M.kinds = true -- the kind column
+M.match = true -- the matched letters lit
+M.doc_code = true -- the docs' code highlighted by vis's lexer
 -- Styles, each overriding the theme: menu, selected (backgrounds), text, match, extra,
 -- detail, and one per kind name (Function, Variable, ...)
 M.styles = {}
@@ -182,7 +189,10 @@ end
 local function context(win)
   local sel = win.selection
   local before = text_before(win.file, sel.pos)
-  local dir, partial = before:match("([~%w%._%-/]*/)([%w%._%-]*)$")
+  local dir, partial
+  if M.sources.path then
+    dir, partial = before:match("([~%w%._%-/]*/)([%w%._%-]*)$")
+  end
   if dir then
     local lead = before:sub(1, #before - #dir - #partial):sub(-1)
     -- after a space, quote or bracket, not inside a//b or a // comment
@@ -259,6 +269,15 @@ local function path_items(win, dir)
   return items
 end
 
+-- An item's label as shown: without details, the name before its signature
+local function label_of(item)
+  if M.details then
+    return item.label
+  end
+  local name = item.label:match("^([^(]*[^(%s])")
+  return name or item.label
+end
+
 -- Matches the session's items against the typed word into S.shown
 local function refilter(ctx)
   local query = ctx.word
@@ -279,11 +298,23 @@ local function refilter(ctx)
     local score = fuzzy.match(query, item.filter)
     if score then
       item.score = score
-      item.positions = select(2, fuzzy.match(query, item.label)) or {}
+      item.positions = select(2, fuzzy.match(query, label_of(item))) or {}
       shown[#shown + 1] = item
     end
   end
-  S.shown = fuzzy.sort(shown)
+  fuzzy.sort(shown)
+  if not M.details then -- overloads look the same without their signatures: keep the best
+    local seen, once = {}, {}
+    for _, item in ipairs(shown) do
+      local key = label_of(item) .. "\0" .. item.kind
+      if not seen[key] then
+        seen[key] = true
+        once[#once + 1] = item
+      end
+    end
+    shown = once
+  end
+  S.shown = shown
   S.pick, S.top = nil, 1
 end
 
@@ -328,8 +359,10 @@ local function open(win, ctx, trigger, manual)
   if ctx.dir then
     S.base = path_items(win, ctx.dir)
   else
-    S.base = buffer_items(win)
-    request_lsp(win, ctx, trigger)
+    S.base = M.sources.buffer and buffer_items(win) or {}
+    if M.sources.lsp then
+      request_lsp(win, ctx, trigger)
+    end
   end
   refilter(ctx)
 end
@@ -543,7 +576,9 @@ local function update(win)
   end
   dismissed = nil
   local char = typed:sub(-1)
-  if ctx.dir then
+  if not M.auto then
+    return
+  elseif ctx.dir then
     open(win, ctx)
   elseif char:find("[%w_]") and #ctx.word >= M.min_chars then
     open(win, ctx)
@@ -575,12 +610,12 @@ local function screen(win, ctx)
 end
 
 local function draw_row(win, x, y, item, label_w, kind_w, bg, p)
-  local label = item.label
+  local label = label_of(item)
   if len(label) > label_w then
     label = label:sub(1, utf8.offset(label, label_w) - 1) .. "…"
   end
   local lit = {}
-  for _, b in ipairs(item.positions) do
+  for _, b in ipairs(M.match and item.positions or {}) do
     lit[b] = true
   end
   put(win, x, y, " ", p.text .. "," .. bg)
@@ -602,7 +637,7 @@ local function draw_row(win, x, y, item, label_w, kind_w, bg, p)
     byte = byte + #char
   end
   flush()
-  local extra = item.extra and item.extra:gsub("%s+", " ")
+  local extra = M.details and item.extra and item.extra:gsub("%s+", " ")
   local room = x + 1 + label_w - col
   if extra and room > 1 then
     if len(extra) > room then
@@ -611,9 +646,12 @@ local function draw_row(win, x, y, item, label_w, kind_w, bg, p)
     put(win, col, y, extra, p.extra .. "," .. bg)
     col = col + len(extra)
   end
-  local kind = KINDS[item.kind] or "Text"
-  put(win, col, y, string.rep(" ", x + label_w + 3 - col), p.text .. "," .. bg)
-  put(win, x + label_w + 3, y, kind .. string.rep(" ", kind_w - #kind + 1), p.kind[kind] .. "," .. bg)
+  local gap = M.kinds and 3 or 2 -- before the kind, or the row's last pad
+  put(win, col, y, string.rep(" ", x + label_w + gap - col), p.text .. "," .. bg)
+  if M.kinds then
+    local kind = KINDS[item.kind] or "Text"
+    put(win, x + label_w + 3, y, kind .. string.rep(" ", kind_w - #kind + 1), p.kind[kind] .. "," .. bg)
+  end
 end
 
 -- A code line's tokens as { text, style } runs, colored by vis's lexer for lang (a fenced
@@ -652,7 +690,7 @@ local function draw_docs(win, x0, mx, mw, y, vw, vh, item, p)
     return
   end
   local lines = {}
-  for _, l in ipairs(fuzzy.doc_lines(item.detail, width, 4)) do
+  for _, l in ipairs(M.details and fuzzy.doc_lines(item.detail, width, 4) or {}) do
     lines[#lines + 1] = { l, p.detail }
   end
   local doc, code = fuzzy.doc_lines(item.doc, width, M.doc_height - #lines)
@@ -672,7 +710,7 @@ local function draw_docs(win, x0, mx, mw, y, vw, vh, item, p)
     local text, style, lang = lines[r][1], lines[r][2], lines[r][3]
     local row, col = y + r - 1, x0 + x + 1
     put(win, x0 + x, row, " " .. text .. string.rep(" ", w - 1 - len(text)), style .. "," .. p.menu)
-    for _, run in ipairs(lang and code_runs(win, text, lang, p) or {}) do
+    for _, run in ipairs(lang and M.doc_code and code_runs(win, text, lang, p) or {}) do
       if run[1] ~= "" then
         put(win, col, row, run[1], run[2] .. "," .. p.menu)
         col = col + len(run[1])
@@ -711,11 +749,11 @@ local function draw(win)
   local label_w, kind_w = 1, 4
   for i = S.top, S.top + rows - 1 do
     local item = S.shown[i]
-    label_w = math.max(label_w, len(item.label) + (item.extra and len(item.extra) or 0))
+    label_w = math.max(label_w, len(label_of(item)) + (M.details and item.extra and len(item.extra) or 0))
     kind_w = math.max(kind_w, #(KINDS[item.kind] or "Text"))
   end
   label_w = math.min(label_w, M.max_label)
-  local width = label_w + kind_w + 4
+  local width = label_w + 2 + (M.kinds and kind_w + 2 or 0)
   local x = math.max(0, math.min(wcol - 1, vw - width))
   local x0 = win.width - vw
   local p = palette()
