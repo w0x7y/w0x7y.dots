@@ -2038,6 +2038,20 @@ end
 vis.events.subscribe(vis.events.WIN_HIGHLIGHT, highlight_event)
 vis.events.subscribe(vis.events.UI_DRAW, highlight_event)
 
+-- Local patch: :e! reopens a file while its window still holds the old one, so FILE_OPEN
+-- below skips it, and closing the old one then tells the server the file is gone. Open
+-- the focused window's file with its server on the next draw instead
+vis.events.subscribe(vis.events.UI_DRAW, function()
+  local win = vis.win
+  if not win or not win.file or not win.file.path or lspc.open_files[win.file.path] then
+    return
+  end
+  local ls = lspc_get_usable_ls(win)
+  if ls then
+    lspc_open(ls, win, win.file)
+  end
+end)
+
 vis.events.subscribe(vis.events.FILE_OPEN, function(file)
   local win = vis.win
   -- the only window we can access is not our window

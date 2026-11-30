@@ -76,12 +76,6 @@ local function path_to_uri(path)
   end)
 end
 
-local function uri_to_path(uri)
-  return (uri:gsub("^file://", ""):gsub("%%(%x%x)", function(h)
-    return string.char(tonumber(h, 16))
-  end))
-end
-
 -- The first of vis-lspc's servers for the file that finds definitions
 local function server(file)
   local lspc = find_module("vis-lspc")
@@ -109,22 +103,6 @@ local function hook(ls)
     end
     return handle(self, response, req)
   end
-end
-
--- The first location of a definition answer: its file, the name's line, and the line
--- its full range ends on when the server says (a LocationLink's targetRange)
-local function location(result)
-  local loc = type(result) == "table" and (result.uri or result.targetUri) and result or (type(result) == "table" and result[1])
-  if type(loc) ~= "table" then
-    return nil
-  end
-  local uri = loc.uri or loc.targetUri
-  local name = loc.range or loc.targetSelectionRange or loc.targetRange
-  if not uri or not name then
-    return nil
-  end
-  local full = loc.targetRange
-  return uri_to_path(uri), name.start.line + 1, full and full["end"].line + 1
 end
 
 -- Source -------------------------------------------------------------------------
@@ -264,7 +242,7 @@ local function peek()
       if not P or P.id ~= id then
         return
       end
-      local path, line, last = location(result)
+      local path, line, last = extent.location(result)
       local popup = path and build(path, line, last, math.max(1, win.options.tabwidth or 8))
       if not popup then
         close()

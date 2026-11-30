@@ -75,6 +75,31 @@ function M.docs_above(line, n, max)
   return first
 end
 
+-- A file:// URI's path
+function M.uri_to_path(uri)
+  return (uri:gsub("^file://", ""):gsub("%%(%x%x)", function(h)
+    return string.char(tonumber(h, 16))
+  end))
+end
+
+-- The first location of a definition answer (a Location, or a list of Locations or
+-- LocationLinks): its file, the name's line, and the line its full range ends on when the
+-- server gives one (a LocationLink's targetRange). Lines count from 1, and are integers
+-- even when the JSON decoder made them floats (Lua 5.4's does)
+function M.location(result)
+  local loc = type(result) == "table" and (result.uri or result.targetUri) and result or (type(result) == "table" and result[1])
+  if type(loc) ~= "table" then
+    return nil
+  end
+  local uri = loc.uri or loc.targetUri
+  local name = loc.range or loc.targetSelectionRange or loc.targetRange
+  if not uri or not name then
+    return nil
+  end
+  local full = loc.targetRange
+  return M.uri_to_path(uri), math.floor(name.start.line) + 1, full and math.floor(full["end"].line) + 1
+end
+
 -- A line with tabs expanded to spaces, for a popup that gives each character a cell
 function M.expand(text, tabwidth)
   local out, col = {}, 0

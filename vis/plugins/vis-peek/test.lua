@@ -66,6 +66,13 @@ check("all comments stays", extent.code_line(lines("-- a\n-- b"), 1, 10) == 1)
 local tabs = lines("func f() {\n\treturn\n}")
 check("tab indent", extent.extent(tabs, 1, 8, 50) == 3)
 check("expand", extent.expand("\tx\ty", 4) == "    x   y")
+
+-- definition answers, lines as Lua 5.4's JSON decoder gives them: floats
+local path, line, last = extent.location({ uri = "file:///a%20b.cpp", range = { start = { line = 1.0, character = 4.0 } } })
+check("location", path == "/a b.cpp" and line == 2 and math.type(line) == "integer" and last == nil)
+path, line, last = extent.location({ { targetUri = "file:///x.lua", targetSelectionRange = { start = { line = 9.0 } }, targetRange = { ["end"] = { line = 14.0 } } } })
+check("location link", path == "/x.lua" and tostring(line) == "10" and last == 15)
+check("no location", extent.location({}) == nil and extent.location(nil) == nil)
 check("past the end", extent.extent(lua, 99, 2, 50) == 99)
 
 if failed == 0 then
