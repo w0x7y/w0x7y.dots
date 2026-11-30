@@ -8,7 +8,7 @@ a removed line (red), a changed line (blue) and three new lines (green) since th
 
 ### install
 
-needs vis `0.9` or a later git build, `git`, `fd`, `fzf`, a C compiler, `libtree-sitter` and the Lua headers matching your vis build. the cursor shapes need a build after `0.9`. the git sign bar, indent guides, blame and problems after their line need vis with `win:text_pos`: on arch, build it from [vis-plugins' PKGBUILD](https://github.com/w0x7y/vis-plugins/blob/main/pkgbuild/PKGBUILD) (`makepkg -si`), which replaces `vis`. without it they're left out
+needs vis `0.9` or a later git build, `git`, `fd`, `fzf`, a C compiler, `libtree-sitter` and the Lua headers matching your vis build. the cursor shapes need a build after `0.9`. the git sign bar, indent guides, blame and problems after their line need vis with `win:text_pos`: on arch, build it from [vis-plugins' PKGBUILD](https://github.com/w0x7y/vis-plugins/blob/main/pkgbuild/PKGBUILD) (`makepkg -si`), which replaces `vis`. on gentoo, emerge `app-editors/vis::w0x7y` from [its overlay](https://github.com/w0x7y/vis-plugins/tree/main/gentoo). without it they're left out
 
 ```sh
 git clone https://github.com/w0x7y/w0x7y.dots
