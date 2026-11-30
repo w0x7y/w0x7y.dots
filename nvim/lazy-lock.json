@@ -1,5 +1,5 @@
 {
-  "Rime": { "branch": "main", "commit": "47605e6e027f8aed7651c0826f7570f366097ec2" },
+  "Rime": { "branch": "main", "commit": "f922c8469a853bf812b986d921a035c36cafa417" },
   "better-sql.nvim": { "branch": "main", "commit": "c25c413a6e991a6117a992c06009f547b8d65666" },
   "blink.cmp": { "branch": "main", "commit": "78336bc89ee5365633bcf754d93df01678b5c08f" },
   "conform.nvim": { "branch": "master", "commit": "016802de402556da54c36bd7359b441266b01cdd" },

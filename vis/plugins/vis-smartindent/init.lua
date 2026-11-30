@@ -70,7 +70,8 @@ local function before_cursor(file, sel)
   return file:content(start, sel.pos - start)
 end
 
-vis:map(vis.modes.INSERT, "<Enter>", function()
+-- <Enter>'s newline, exported for plugins that take the key over, like vis-cmp
+function M.newline()
   local win = vis.win
   local file, u = win.file, unit(win)
   for sel in win:selections_iterator() do
@@ -89,7 +90,8 @@ vis:map(vis.modes.INSERT, "<Enter>", function()
     file:insert(pos, text)
     sel.pos = pos + (offset or #text)
   end
-end, "Newline, indented for the block it opens")
+end
+vis:map(vis.modes.INSERT, "<Enter>", M.newline, "Newline, indented for the block it opens")
 
 -- Sets the indent of the line starting at start to its block opener's: the previous
 -- non-blank line's, one level less unless that line opens the block. Only ever dedents.

@@ -1,72 +1,43 @@
--- Rime, soft muted pastels: a port of https://github.com/w0x7y/rime v0.5.1
+-- Rime: Soft and muted pastels for long sessions.
+-- https://github.com/w0x7y/rime
 
 local lexers = vis.lexers
 
--- themes/rime-frost.lua loads this file under its name for the light palette
-local palettes = {
-	rime = {
-		bg        = '#23272e', -- base00
-		bg_alt    = '#2b3038', -- base01
-		bg_sel    = '#3a404b', -- base02
-		comment   = '#6b768c', -- base03
-		muted     = '#9aa4b6', -- base04
-		fg        = '#c3ccd9', -- base05
-		fg_bright = '#dce2eb', -- base06
-		white     = '#f0f3f8', -- base07
-		red       = '#d98a9c', -- base08
-		pink      = '#e8a8cc', -- base09
-		yellow    = '#e4d098', -- base0A
-		green     = '#9ad8ac', -- base0B
-		cyan      = '#7cc4d0', -- base0C
-		blue      = '#7aa4e4', -- base0D
-		violet    = '#bb98d6', -- base0E
-		steel     = '#7987a1', -- base0F
-	},
-	['rime-frost'] = {
-		bg        = '#eef1f5', -- base00
-		bg_alt    = '#e3e7ee', -- base01
-		bg_sel    = '#d2d8e2', -- base02
-		comment   = '#7f899b', -- base03
-		muted     = '#566073', -- base04
-		fg        = '#363d4a', -- base05
-		fg_bright = '#272d37', -- base06
-		white     = '#181c23', -- base07
-		red       = '#b83d63', -- base08
-		pink      = '#a34396', -- base09
-		yellow    = '#866405', -- base0A
-		green     = '#267b4f', -- base0B
-		cyan      = '#0f7480', -- base0C
-		blue      = '#2e62c0', -- base0D
-		violet    = '#7650c4', -- base0E
-		steel     = '#5f7090', -- base0F
-	},
+-- the colour names and derived shades
+local c = {
+	bg = '#23272e',
+	bg_alt = '#2b3038',
+	bg_sel = '#3a404b',
+	comment = '#6b768c',
+	muted = '#9aa4b6',
+	fg = '#c3ccd9',
+	fg_bright = '#dce2eb',
+	white = '#f0f3f8',
+	red = '#d98a9c',
+	pink = '#e8a8cc',
+	yellow = '#e4d098',
+	green = '#9ad8ac',
+	cyan = '#7cc4d0',
+	blue = '#7aa4e4',
+	violet = '#bb98d6',
+	steel = '#7987a1',
+	bg_dark = '#1d2026',
+	border = '#333842',
+	colorcolumn = '#272c33',
+	whitespace = '#4b5262',
+	parameter = '#dfad9a',
+	macro = '#bfd4a2',
+	diff_add = '#354241',
+	diff_change = '#2d3644',
+	diff_text = '#3d4d65',
+	diff_delete = '#3e363f',
+	search = '#59564c',
+	diag_error = '#353139',
+	diag_warn = '#363839',
+	diag_info = '#2c3440',
+	diag_hint = '#2c373e',
+	diag_ok = '#2f393b',
 }
-local frost = tostring(... or ''):match('rime%-frost$')
-local c = palettes[frost and 'rime-frost' or 'rime']
-
--- Blends a towards b by t, rounding half up, as rime does
-local function mix(a, b, t)
-	local out = '#'
-	for i = 2, 6, 2 do
-		local x, y = tonumber(a:sub(i, i + 1), 16), tonumber(b:sub(i, i + 1), 16)
-		out = out .. string.format('%02x', math.floor(x + (y - x) * t + 0.5))
-	end
-	return out
-end
-c.border      = mix(c.bg_alt, c.bg_sel, 0.5)
-c.colorcolumn = mix(c.bg, c.bg_alt, 0.5)
-c.whitespace  = mix(c.comment, c.bg, 0.45)
-c.diff_delete = mix(c.red, c.bg, 0.85)
-c.diag_error  = mix(c.red, c.bg, 0.9)
-c.diag_warn   = mix(c.yellow, c.bg, 0.9)
-c.diag_info   = mix(c.blue, c.bg, 0.9)
-c.diag_hint   = mix(c.cyan, c.bg, 0.9)
--- Parameters and macros get hues no other role uses: peach between red and yellow,
--- lime between yellow and green (the widest gap, so macros stand apart from calls)
-c.parameter   = mix(c.red, c.yellow, 0.5)
-c.macro       = mix(c.green, c.yellow, 0.5)
--- rime's sidebar shade: darker than the editor on rime, lighter on frost
-c.bg_dark     = frost and mix(c.bg, '#ffffff', 0.5) or mix(c.bg, '#000000', 0.18)
 
 local function fg(name, attrs)
 	return 'fore:' .. c[name] .. (attrs and ',' .. attrs or '')
@@ -94,8 +65,7 @@ if not getmetatable(lexers) then
 end
 
 -- editor UI
--- back:default: no editor background, so the terminal's glass (ghostty's
--- background-opacity and swayfx blur) shows through
+-- back:default: no editor background of its own, so the terminal's shows through
 lexers.STYLE_DEFAULT = 'fore:' .. c.fg .. ',back:default'
 lexers.STYLE_NOTHING = 'back:default'
 lexers.STYLE_CURSOR = 'fore:' .. c.bg .. ',back:' .. c.muted -- secondary cursors
@@ -114,84 +84,82 @@ lexers.STYLE_INFO = fg('fg')
 lexers.STYLE_EOF = fg('bg_sel')
 lexers.STYLE_WHITESPACE = fg('whitespace')
 
--- syntax (vis tag -> rime syntax role)
-lexers.STYLE_COMMENT = fg('comment', 'italics')
-lexers.STYLE_STRING = fg('green')
-lexers.STYLE_STRING_ESCAPE = fg('cyan')
-lexers.STYLE_STRING_SPECIAL = fg('cyan')
-lexers.STYLE_NUMBER = fg('pink')
-lexers.STYLE_BOOLEAN = fg('pink')
-lexers.STYLE_KEYWORD = fg('violet')
-lexers.STYLE_KEYWORD_CONDITIONAL = fg('red', 'bold')
-lexers.STYLE_KEYWORD_REPEAT = fg('yellow')
-lexers.STYLE_KEYWORD_RETURN = fg('red')
-lexers.STYLE_KEYWORD_EXCEPTION = fg('red')
-lexers.STYLE_KEYWORD_DIRECTIVE = fg('yellow')
-lexers.STYLE_IDENTIFIER = fg('fg') -- variable
-lexers.STYLE_OPERATOR = fg('muted')
-lexers.STYLE_PUNCTUATION = fg('steel')
-lexers.STYLE_PUNCTUATION_SPECIAL = fg('cyan')
+-- tags with no syntax role
 lexers.STYLE_ERROR = fg('red')
-lexers.STYLE_PREPROCESSOR = fg('yellow') -- keyword.directive
-lexers.STYLE_CONSTANT = fg('pink')
-lexers.STYLE_CONSTANT_BUILTIN = fg('cyan')
-lexers.STYLE_VARIABLE = fg('fg')
-lexers.STYLE_VARIABLE_PARAMETER = fg('parameter')
-lexers.STYLE_VARIABLE_BUILTIN = fg('cyan')
-lexers.STYLE_FUNCTION = fg('blue')
-lexers.STYLE_FUNCTION_BUILTIN = fg('cyan')
-lexers.STYLE_FUNCTION_MACRO = fg('macro')
-lexers.STYLE_CONSTRUCTOR = fg('cyan')
-lexers.STYLE_CLASS = fg('yellow') -- type
-lexers.STYLE_TYPE = fg('yellow')
-lexers.STYLE_TYPE_BUILTIN = fg('cyan')
-lexers.STYLE_MODULE = fg('yellow')
-lexers.STYLE_LIFETIME = fg('pink', 'italics')
-lexers.STYLE_LABEL = fg('yellow')
-lexers.STYLE_REGEX = fg('cyan') -- string.regexp
-lexers.STYLE_EMBEDDED = fg('cyan') -- punctuation.special
-lexers.STYLE_TAG = fg('red')
-lexers.STYLE_TAG_CHARS = fg('steel') -- punctuation: < > />
-lexers.STYLE_ATTRIBUTE = fg('yellow') -- tag.attribute
-lexers.STYLE_ANNOTATION = fg('cyan') -- attribute: decorators, annotations
-lexers.STYLE_STRING_SYMBOL = fg('pink') -- string.special.symbol
+lexers.STYLE_UNDERLINE = 'underlined'
+lexers.STYLE_HR = fg('comment')
+lexers.STYLE_ERROR_INDENT = 'back:' .. c.diff_delete -- YAML
+lexers.STYLE_FILENAME = fg('blue') -- compiler output
+lexers.STYLE_MESSAGE = fg('fg')
+lexers.STYLE_TAG_DAY = fg('yellow') -- Taskpaper
 
--- markup
+-- syntax (vis tag = syntax role)
+lexers.STYLE_COMMENT = fg('comment', 'italics') -- comment
+lexers.STYLE_STRING = fg('green') -- string
+lexers.STYLE_STRING_ESCAPE = fg('cyan') -- string.escape
+lexers.STYLE_STRING_SPECIAL = fg('cyan') -- string.special
+lexers.STYLE_STRING_SYMBOL = fg('pink') -- string.special.symbol
+lexers.STYLE_REGEX = fg('cyan') -- string.regexp
+lexers.STYLE_NUMBER = fg('pink') -- number
+lexers.STYLE_BOOLEAN = fg('pink') -- boolean
+lexers.STYLE_CONSTANT = fg('pink') -- constant
+lexers.STYLE_CONSTANT_BUILTIN = fg('cyan') -- constant.builtin
+lexers.STYLE_IDENTIFIER = fg('fg') -- variable
+lexers.STYLE_VARIABLE = fg('fg') -- variable
+lexers.STYLE_VARIABLE_PARAMETER = fg('parameter') -- variable.parameter
+lexers.STYLE_VARIABLE_BUILTIN = fg('cyan') -- variable.builtin
+lexers.STYLE_PROPERTY = fg('red') -- property
+lexers.STYLE_FUNCTION = fg('blue') -- function
+lexers.STYLE_FUNCTION_BUILTIN = fg('cyan') -- function.builtin
+lexers.STYLE_FUNCTION_MACRO = fg('macro') -- function.macro
+lexers.STYLE_CONSTRUCTOR = fg('cyan') -- constructor
+lexers.STYLE_ANNOTATION = fg('cyan') -- attribute
+lexers.STYLE_CLASS = fg('yellow') -- type
+lexers.STYLE_TYPE = fg('yellow') -- type
+lexers.STYLE_TYPE_BUILTIN = fg('cyan') -- type.builtin
+lexers.STYLE_MODULE = fg('yellow') -- module
+lexers.STYLE_LIFETIME = fg('pink', 'italics') -- lifetime
+lexers.STYLE_LABEL = fg('yellow') -- label
+lexers.STYLE_KEYWORD = fg('violet') -- keyword
+lexers.STYLE_KEYWORD_CONDITIONAL = fg('red', 'bold') -- keyword.conditional
+lexers.STYLE_KEYWORD_REPEAT = fg('yellow') -- keyword.repeat
+lexers.STYLE_KEYWORD_RETURN = fg('red') -- keyword.return
+lexers.STYLE_KEYWORD_EXCEPTION = fg('red') -- keyword.exception
+lexers.STYLE_KEYWORD_DIRECTIVE = fg('yellow') -- keyword.directive
+lexers.STYLE_PREPROCESSOR = fg('yellow') -- keyword.directive
+lexers.STYLE_OPERATOR = fg('muted') -- operator
+lexers.STYLE_PUNCTUATION = fg('steel') -- punctuation
+lexers.STYLE_PUNCTUATION_SPECIAL = fg('cyan') -- punctuation.special
+lexers.STYLE_EMBEDDED = fg('cyan') -- punctuation.special
+lexers.STYLE_TAG = fg('red') -- tag
+lexers.STYLE_TAG_CHARS = fg('steel') -- punctuation
+lexers.STYLE_TAG_UNKNOWN = fg('red', 'italics') -- tag
+lexers.STYLE_ATTRIBUTE = fg('yellow') -- tag.attribute
+lexers.STYLE_ATTRIBUTE_UNKNOWN = fg('yellow', 'italics') -- tag.attribute
+lexers.STYLE_PSEUDOCLASS = fg('violet') -- selector.pseudo
+lexers.STYLE_PSEUDOELEMENT = fg('violet') -- selector.pseudo
 lexers.STYLE_HEADING = fg('blue', 'bold') -- markup.heading
 lexers.STYLE_BOLD = 'bold' -- markup.strong
 lexers.STYLE_ITALIC = 'italics' -- markup.italic
-lexers.STYLE_UNDERLINE = 'underlined'
 lexers.STYLE_CODE = fg('green') -- markup.raw
 lexers.STYLE_LINK = fg('blue', 'underlined') -- markup.link.url
 lexers.STYLE_REFERENCE = fg('cyan') -- markup.link.label
 lexers.STYLE_LIST = fg('red') -- markup.list
-lexers.STYLE_HR = fg('comment')
-
--- lexer specific
 lexers.STYLE_ADDITION = fg('green') -- diff.plus
 lexers.STYLE_DELETION = fg('red') -- diff.minus
 lexers.STYLE_CHANGE = fg('blue') -- diff.delta
-lexers.STYLE_PROPERTY = fg('red') -- property: CSS keys
-lexers.STYLE_PSEUDOCLASS = fg('violet') -- selector.pseudo
-lexers.STYLE_PSEUDOELEMENT = fg('violet') -- selector.pseudo
-lexers.STYLE_TAG_UNKNOWN = fg('red', 'italics')
-lexers.STYLE_ATTRIBUTE_UNKNOWN = fg('yellow', 'italics')
-lexers.STYLE_COMMAND = fg('violet') -- LaTeX
-lexers.STYLE_COMMAND_SECTION = fg('blue', 'bold')
-lexers.STYLE_ENVIRONMENT = fg('yellow')
-lexers.STYLE_ENVIRONMENT_MATH = fg('pink')
-lexers.STYLE_ERROR_INDENT = 'back:' .. c.diff_delete -- YAML
-lexers.STYLE_FILENAME = fg('blue') -- compiler output
-lexers.STYLE_LINE = fg('pink')
-lexers.STYLE_COLUMN = fg('pink')
-lexers.STYLE_MESSAGE = fg('fg')
-lexers.STYLE_TAG_DAY = fg('yellow') -- Taskpaper
+lexers.STYLE_COMMAND = fg('violet') -- keyword
+lexers.STYLE_COMMAND_SECTION = fg('blue', 'bold') -- markup.heading
+lexers.STYLE_ENVIRONMENT = fg('yellow') -- type
+lexers.STYLE_ENVIRONMENT_MATH = fg('pink') -- number
+lexers.STYLE_LINE = fg('pink') -- number
+lexers.STYLE_COLUMN = fg('pink') -- number
 
 -- The plugins' colors. Themes load after the plugins; delete this part to keep theirs
 
--- vis-modal's pills, like the tmux bar: the mode's colored by mode (as in nvim:
--- normal blue, insert green, visual violet, replace red), the rest base02, and all
--- base02 without focus. STYLES is edited in place: modal holds a reference
+-- vis-modal's pills: the mode's colored by mode (normal blue, insert green,
+-- visual violet, replace red), the rest bg_sel, and all bg_sel without focus.
+-- STYLES is edited in place: modal holds a reference
 local modal = package.loaded['plugins/vis-modal']
 if modal then
 	local accents = {
@@ -218,7 +186,7 @@ if lspc then
 	end
 end
 
--- config/diagnostics.lua, like rime's diagnostic virtual text
+-- config/diagnostics: messages on tinted backgrounds, like Neovim's diagnostic virtual text
 local diagnostics = package.loaded['config/diagnostics']
 if diagnostics then
 	local severities = {{'red', c.diag_error}, {'yellow', c.diag_warn}, {'blue', c.diag_info}, {'cyan', c.diag_hint}}
@@ -240,7 +208,7 @@ if gitsigns then
 	gitsigns.blame_style = fg('comment', 'italics')
 end
 
--- vis-indent-guides: rime's whitespace color, as nvim's indent guides
+-- vis-indent-guides: the whitespace color, as Neovim's indent guides
 local guides = package.loaded['plugins/vis-indent-guides']
 if guides then
 	guides.style = fg('whitespace')
