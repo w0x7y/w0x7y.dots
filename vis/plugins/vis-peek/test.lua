@@ -1,0 +1,74 @@
+-- Tests for extent.lua: lua test.lua
+local dir = arg[0]:match("(.*/)") or "./"
+local extent = dofile(dir .. "extent.lua")
+
+local failed = 0
+local function check(name, ok)
+  if not ok then
+    failed = failed + 1
+    print("FAIL " .. name)
+  end
+end
+local function lines(text)
+  local t = {}
+  for l in (text .. "\n"):gmatch("([^\n]*)\n") do
+    t[#t + 1] = l
+  end
+  return function(i)
+    return t[i]
+  end
+end
+
+local lua = lines([[
+-- Counts the words
+-- in a file
+local function words(path)
+  local counts = {}
+
+  for line in io.lines(path) do
+    counts[line] = true
+  end
+  return counts
+end
+local x = 1
+local y = 2]])
+check("lua function, blank line inside", extent.extent(lua, 3, 2, 50) == 10)
+check("one-line variable", extent.extent(lua, 11, 2, 50) == 11)
+check("line inside a body", extent.extent(lua, 4, 2, 50) == 4)
+check("docs above", extent.docs_above(lua, 3, 8) == 1)
+check("no docs", extent.docs_above(lua, 11, 8) == 11)
+check("max lines, a blank line only with more after", extent.extent(lua, 3, 2, 4) == 6)
+
+local c = lines([[
+#include <stdio.h>
+struct Pixel {
+  int x, y;
+};
+
+int area(int side,
+         int scale)
+{
+  return side * side;
+}
+int z;]])
+check("struct", extent.extent(c, 2, 2, 50) == 4)
+check("brace on its own line, wrapped signature", extent.extent(c, 6, 2, 50) == 10)
+check("#include isn't a comment", extent.docs_above(c, 2, 8) == 2)
+
+local py = lines("def f(x):\n    return x\n\ny = f(1)")
+check("python body, no closer", extent.extent(py, 1, 4, 50) == 2)
+
+local meta = lines("---Inserts a value\n---@overload fun(t, v)\nfunction table.insert(t, pos, v) end\nlocal z")
+check("past a doc annotation", extent.code_line(meta, 2, 10) == 3)
+check("code line stays", extent.code_line(meta, 3, 10) == 3)
+check("all comments stays", extent.code_line(lines("-- a\n-- b"), 1, 10) == 1)
+
+local tabs = lines("func f() {\n\treturn\n}")
+check("tab indent", extent.extent(tabs, 1, 8, 50) == 3)
+check("expand", extent.expand("\tx\ty", 4) == "    x   y")
+check("past the end", extent.extent(lua, 99, 2, 50) == 99)
+
+if failed == 0 then
+  print("ok")
+end
+os.exit(failed == 0 and 0 or 1)

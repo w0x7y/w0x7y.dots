@@ -33,16 +33,17 @@ leader is `<space>`
 | `grn`                     | rename                                        |
 | `]d` / `[d`               | next / previous diagnostic                    |
 | `<leader>tb`              | toggle the blame, remembered across sessions  |
+| `K`                       | the definition under the cursor, in a popup   |
 | `<C-space>`               | completion menu, or its docs, in insert mode  |
 
 menus open on the bottom line, `esc esc` or `<C-c>` closes them\
-no `K`: the status line shows the cursor line's problem, and hover is `:lspc-hover`
+`K` ([vis-peek](https://github.com/w0x7y/vis-peek)) shows a function's source or the line that creates a variable, with the comment above it; `K` again, `<Escape>` or moving closes it. the status line shows the cursor line's problem, and hover is `:lspc-hover`
 
 ![<leader>ff finding config files](screenshots/find.png)
 
 ![the completion menu after typing co: matched letters lit and each kind in its color](screenshots/complete.png)
 
-`<leader>ff` on the bottom line, and the completion menu ([vis-cmp](https://github.com/w0x7y/vis-cmp)) as you type: `<Tab>`/`<S-Tab>` pick, `<Enter>` accepts what you picked (a new line otherwise), `<C-y>` accepts the first, `<C-e>` closes
+`<leader>ff` on the bottom line, and the completion menu ([vis-cmp](https://github.com/w0x7y/vis-cmp)) as you type: names only (`K` shows the rest), `<Tab>`/`<S-Tab>` pick, `<Enter>` accepts what you picked (a new line otherwise), `<C-y>` accepts the first, `<C-e>` closes
 
 ### what's in it
 
@@ -56,7 +57,7 @@ no `K`: the status line shows the cursor line's problem, and hover is `:lspc-hov
 ~ diagnostics underline the problem in its color: red error, yellow warning, blue info, cyan hint, and each line's worst problem follows the line as a pill tinted in that color. both show in normal mode only, like the blame\
 ~ indent guides ([vis-indent-guides](https://github.com/w0x7y/vis-indent-guides)): a `│` at each indent level, in rime's whitespace color\
 ~ git signs against the index, updated as you type: added lines are green, changed lines blue, and the line above removed lines red. shown on the `number`, as a `bar` in the gap before the text, as the `background` behind the number, or as a `sign`: a colored cell and a cell of the theme's `bg_alt` before the number, like gitsigns.nvim on a shaded sign column (removed lines get an underline instead, like its `▁`). a vis built with `plugins/vis-gitsigns/patches/text_pos.patch` draws its `┃` and `▁` instead of the solid cell and the underline, and shows the cursor line's last commit after it (`author, 5 days ago - summary`), like gitsigns.nvim's blame. picked in `visrc.lua` or with `:set gitsigns`: this config uses the `sign`, which widens the number column by two cells through `numberwidth`. the bar and background are the color faded into the theme's background by `opacity`, from 0 to 1: 0.1 here, set in `visrc.lua`, and 0.35 if unset. the index is read on open and save, so a `git add` from a shell shows after the next save\
-~ vis-lspc, vis-modal, vis-autoclose and vis-colorizer, copied into `plugins/`, their fixes marked `Local patch`. [vis-treesitter](https://github.com/w0x7y/vis-treesitter), [vis-semantic-tokens](https://github.com/w0x7y/vis-semantic-tokens), [vis-gitsigns](https://github.com/w0x7y/vis-gitsigns), [vis-cursor](https://github.com/w0x7y/vis-cursor), [vis-oil](https://github.com/w0x7y/vis-oil), [vis-smartindent](https://github.com/w0x7y/vis-smartindent), [vis-indent-guides](https://github.com/w0x7y/vis-indent-guides) and [vis-cmp](https://github.com/w0x7y/vis-cmp) are our own (all collected in [vis-plugins](https://github.com/w0x7y/vis-plugins)) and work standalone on any vis config
+~ vis-lspc, vis-modal, vis-autoclose and vis-colorizer, copied into `plugins/`, their fixes marked `Local patch`. [vis-treesitter](https://github.com/w0x7y/vis-treesitter), [vis-semantic-tokens](https://github.com/w0x7y/vis-semantic-tokens), [vis-gitsigns](https://github.com/w0x7y/vis-gitsigns), [vis-cursor](https://github.com/w0x7y/vis-cursor), [vis-oil](https://github.com/w0x7y/vis-oil), [vis-smartindent](https://github.com/w0x7y/vis-smartindent), [vis-indent-guides](https://github.com/w0x7y/vis-indent-guides), [vis-cmp](https://github.com/w0x7y/vis-cmp) and [vis-peek](https://github.com/w0x7y/vis-peek) are our own (all collected in [vis-plugins](https://github.com/w0x7y/vis-plugins)) and work standalone on any vis config
 
 ![the same c++ with vis's lpeg lexer, with vis-treesitter, and with vis-semantic-tokens on top](screenshots/highlighting.png)
 
@@ -85,6 +86,6 @@ lexers/revo.lua         revo highlighting
 plugins/                vis-treesitter, vis-semantic-tokens, vis-lspc, vis-modal,
                         vis-autoclose, vis-colorizer, vis-gitsigns, vis-cursor,
                         vis-oil, vis-smartindent, vis-indent-guides,
-                        vis-cmp, style-compat.lua
+                        vis-cmp, vis-peek, style-compat.lua
 screenshots/            the pictures in this README
 ```

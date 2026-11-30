@@ -53,7 +53,8 @@ end
 require("config/lsp") -- before the keys: it unmaps lspc's <Space>e
 require("plugins/vis-semantic-tokens")
 require("config/diagnostics")
-require("plugins/vis-cmp") -- after config/lsp, so its <C-space> replaces lspc's
+require("plugins/vis-cmp").details = false -- after config/lsp, so its <C-space> replaces lspc's. Names only: K shows the rest
+require("plugins/vis-peek") -- K: the definition under the cursor; after config/lsp, which unmaps lspc's K
 require("config/format")
 
 -- Keys: leader is <Space>, LSP keys are in config/lsp.lua

@@ -1,0 +1,408 @@
+-- vis-peek: K on a name shows where it's defined, in a popup under the cursor: where a
+-- variable is created, a function's whole source, with the comment above it and its file
+-- and line, highlighted like the buffer. K again, <Escape> or moving the cursor closes
+-- it. The language server finds the definition (through vis-lspc); the popup draws with
+-- win:text_pos, from vis-gitsigns' patch: stock vis gets no popup
+local source_dir = debug.getinfo(1, "S").source:sub(2):match("(.*/)") or "./"
+local extent = dofile(source_dir .. "extent.lua")
+local ui = vis.ui
+
+local M = {}
+
+M.max_lines = 30 -- source lines shown; a longer definition ends with how many more
+M.max_width = 100 -- the popup's cells, at most
+M.docs = 8 -- comment lines above the definition shown with it, 0 for none
+-- Styles, each overriding the theme: popup (its background), title, number, current
+-- (the definition's own line number) and text. Code takes the theme's syntax colors
+M.styles = {}
+
+local STYLE = ui.style_push and ui:style_push() or 58
+
+local function define_style(win, spec)
+  if ui.style_define then
+    return ui:style_define(STYLE, spec)
+  end
+  return win:style_define(STYLE, spec)
+end
+
+local function theme(key, attr)
+  local spec = vis.lexers[key]
+  return type(spec) == "string" and spec:match(attr .. ":([^,]+)") or nil
+end
+
+-- The styles for this draw: the popup takes the cursor line's background, like a menu
+local function palette()
+  local s = M.styles
+  return {
+    popup = s.popup or ("back:" .. (theme("STYLE_CURSOR_LINE", "back") or theme("STYLE_SELECTION", "back") or "black")),
+    title = s.title or ("fore:" .. (theme("STYLE_COMMENT", "fore") or "white") .. ",bold"),
+    number = s.number or ("fore:" .. (theme("STYLE_LINENUMBER", "fore") or theme("STYLE_COMMENT", "fore") or "white")),
+    current = s.current or ("fore:" .. (theme("STYLE_LINENUMBER_CURSOR", "fore") or theme("STYLE_DEFAULT", "fore") or "white") .. ",bold"),
+    text = s.text or ("fore:" .. (theme("STYLE_DEFAULT", "fore") or "white")),
+  }
+end
+
+local function put(win, x, y, text, spec)
+  define_style(win, spec)
+  win:text_pos(STYLE, x, y, text)
+end
+
+local function len(text)
+  return utf8.len(text) or #text
+end
+
+local function cells(text, tabwidth)
+  return len(extent.expand(text, tabwidth))
+end
+
+local function text_before(file, pos)
+  local from = math.max(0, pos - 4096)
+  return file:content(from, pos - from):match("[^\n]*$")
+end
+
+local function find_module(suffix)
+  for name, mod in pairs(package.loaded) do
+    if type(mod) == "table" and name:sub(-#suffix) == suffix then
+      return mod
+    end
+  end
+end
+
+-- Language servers -------------------------------------------------------------
+
+local function path_to_uri(path)
+  return "file://" .. path:gsub("[^%w/%-%._~]", function(c)
+    return string.format("%%%02X", c:byte())
+  end)
+end
+
+local function uri_to_path(uri)
+  return (uri:gsub("^file://", ""):gsub("%%(%x%x)", function(h)
+    return string.char(tonumber(h, 16))
+  end))
+end
+
+-- The first of vis-lspc's servers for the file that finds definitions
+local function server(file)
+  local lspc = find_module("vis-lspc")
+  local open = lspc and lspc.open_files and file.path and lspc.open_files[file.path]
+  for ls in pairs(open and open.language_servers or {}) do
+    if ls.initialized and ls.capabilities and ls.capabilities.definitionProvider then
+      return ls
+    end
+  end
+end
+
+-- Answers to our requests come to handler(result) instead of vis-lspc's own handling
+local function hook(ls)
+  if ls.vis_peek_hooked then
+    return
+  end
+  ls.vis_peek_hooked = true
+  local handle = ls.handle_method_response
+  function ls:handle_method_response(response, req)
+    local ctx = req and req.ctx
+    if type(ctx) == "table" and ctx.vis_peek then
+      self.inflight[response.id] = nil
+      ctx.vis_peek(not response.error and response.result or nil)
+      return
+    end
+    return handle(self, response, req)
+  end
+end
+
+-- The first location of a definition answer: its file, the name's line, and the line
+-- its full range ends on when the server says (a LocationLink's targetRange)
+local function location(result)
+  local loc = type(result) == "table" and (result.uri or result.targetUri) and result or (type(result) == "table" and result[1])
+  if type(loc) ~= "table" then
+    return nil
+  end
+  local uri = loc.uri or loc.targetUri
+  local name = loc.range or loc.targetSelectionRange or loc.targetRange
+  if not uri or not name then
+    return nil
+  end
+  local full = loc.targetRange
+  return uri_to_path(uri), name.start.line + 1, full and full["end"].line + 1
+end
+
+-- Source -------------------------------------------------------------------------
+
+-- A file's lines: the open buffer's, unsaved edits and all, else the file on disk
+local function reader(path)
+  for win in vis:windows() do
+    if win.file.path == path then
+      local lines = win.file.lines
+      return function(i)
+        return i >= 1 and i <= #lines and lines[i] or nil
+      end, win.syntax
+    end
+  end
+  local lines, f = {}, io.open(path)
+  if f then
+    for l in f:lines() do
+      lines[#lines + 1] = l
+    end
+    f:close()
+  end
+  local syntax
+  for name, ft in pairs(vis.ftdetect and vis.ftdetect.filetypes or {}) do
+    for _, pattern in ipairs(type(ft) == "table" and ft.ext or {}) do
+      if not syntax and path:match(pattern) then
+        syntax = name
+      end
+    end
+  end
+  return function(i)
+    return lines[i]
+  end, syntax
+end
+
+-- Lines of code as { text, style } runs per line, lexed together so a comment or string
+-- spanning lines stays one, colored by the theme like the buffer
+local function highlight(code, syntax, p)
+  local lexers = vis.lexers
+  local ok, lexer = pcall(lexers.load, syntax, nil, true)
+  local text = table.concat(code, "\n")
+  local styles = {} -- by byte: the run's style
+  if ok and lexer and syntax then
+    local tokens, from = lexer:lex(text, 1), 1
+    for i = 1, #tokens, 2 do
+      local spec = lexers["STYLE_" .. tokens[i]:upper():gsub("%.", "_")]
+      local fore = type(spec) == "string" and spec:match("fore:([^,]+)")
+      for b = from, tokens[i + 1] - 1 do
+        styles[b] = fore and "fore:" .. fore or nil
+      end
+      from = tokens[i + 1]
+    end
+  end
+  local lines, byte = {}, 1
+  for _, line in ipairs(code) do
+    local runs, run, style = {}, "", nil
+    for char in line:gmatch(utf8.charpattern) do
+      local s = styles[byte] or p.text
+      if s ~= style and run ~= "" then
+        runs[#runs + 1] = { run, style }
+        run = ""
+      end
+      style, run = s, run .. char
+      byte = byte + #char
+    end
+    if run ~= "" then
+      runs[#runs + 1] = { run, style }
+    end
+    lines[#lines + 1] = runs
+    byte = byte + 1 -- the newline
+  end
+  return lines
+end
+
+-- The popup ---------------------------------------------------------------------
+
+local P -- the open popup: win, pos (the cursor when it opened), rows once the answer came
+local serial = 0
+
+local function close()
+  P = nil
+end
+
+-- A path as the title shows it: from the working folder or ~, else its last two parts
+local function short(path)
+  local cwd, home = os.getenv("PWD") or "", os.getenv("HOME") or ""
+  if cwd ~= "" and path:sub(1, #cwd + 1) == cwd .. "/" then
+    return path:sub(#cwd + 2)
+  elseif home ~= "" and path:sub(1, #home + 1) == home .. "/" then
+    return "~/" .. path:sub(#home + 2)
+  end
+  return path:match("([^/]+/[^/]+)$") and "…/" .. path:match("([^/]+/[^/]+)$") or path
+end
+
+-- Rows for a definition at path:line: a title, then the comment above it and its
+-- source, each with its line number
+local function build(path, line, last, tabwidth)
+  local get, syntax = reader(path)
+  if not get(line) then
+    return nil
+  end
+  line = extent.code_line(get, line, 20)
+  last = math.max(last or line, extent.extent(get, line, tabwidth, M.max_lines))
+  local first = M.docs > 0 and extent.docs_above(get, line, M.docs) or line
+  local shown = math.min(last, first + M.max_lines - 1)
+  local code = {}
+  for i = first, shown do
+    code[#code + 1] = get(i)
+  end
+  return { title = short(path) .. ":" .. line, first = first, line = line, code = code, more = last - shown, syntax = syntax, tabwidth = tabwidth }
+end
+
+local function peek()
+  local win = vis.win
+  if P and P.win == win then
+    close()
+    return
+  end
+  if not win.text_pos then
+    return
+  end
+  local ls = server(win.file)
+  if not ls then
+    vis:info("vis-peek: no language server finds definitions here")
+    return
+  end
+  serial = serial + 1
+  local id, sel = serial, win.selection
+  P = { id = id, win = win, pos = sel.pos }
+  hook(ls)
+  ls:send_did_change(win.file)
+  local params = {
+    textDocument = { uri = path_to_uri(win.file.path) },
+    position = { line = sel.line - 1, character = #text_before(win.file, sel.pos) },
+  }
+  ls:call_method("textDocument/definition", params, win, {
+    vis_peek = function(result)
+      if not P or P.id ~= id then
+        return
+      end
+      local path, line, last = location(result)
+      local popup = path and build(path, line, last, math.max(1, win.options.tabwidth or 8))
+      if not popup then
+        close()
+        vis:info("vis-peek: no definition found")
+      else
+        P.popup = popup
+      end
+      vis:redraw()
+    end,
+  })
+end
+
+M.peek = peek -- what K runs, to map another key to it
+vis:map(vis.modes.NORMAL, "K", peek, "vis-peek: show the definition under the cursor")
+
+local keyed -- the window whose <Escape> closes the popup
+
+local function sync_keys()
+  local want = P and P.popup and P.win or nil
+  if keyed and keyed ~= want then
+    pcall(keyed.unmap, keyed, vis.modes.NORMAL, "<Escape>")
+    keyed = nil
+  end
+  if want and keyed ~= want then
+    want:map(vis.modes.NORMAL, "<Escape>", close, "vis-peek: close")
+    keyed = want
+  end
+end
+
+-- The cursor's row and column on screen, or nil off screen
+local function screen(win, pos)
+  local vp = win.viewport
+  local vw = vp.width
+  local tabwidth = math.max(1, win.options.tabwidth or 8)
+  local sel = win.selection
+  local lines = win.file.lines
+  local row = 0
+  for n = vp.lines.start, vp.lines.finish do
+    if row >= vp.height then
+      return nil
+    end
+    if n == sel.line then
+      local col = cells(text_before(win.file, pos), tabwidth)
+      return row + col // vw, col % vw
+    end
+    row = row + 1 + cells(lines[n] or "", tabwidth) // vw
+  end
+end
+
+local function draw(win)
+  local popup = P.popup
+  local vp = win.viewport
+  local vw, vh = vp.width, vp.height
+  local crow, ccol = screen(win, P.pos)
+  if not crow then
+    return
+  end
+  local p = palette()
+  local numw = #tostring(popup.first + #popup.code - 1)
+  local rows = { { { " " .. popup.title, p.title } } }
+  local runs = highlight(popup.code, popup.syntax, p)
+  for i, line in ipairs(runs) do
+    local n = popup.first + i - 1
+    rows[#rows + 1] = { { string.format(" %" .. numw .. "d ", n), n == popup.line and p.current or p.number }, table.unpack(line) }
+  end
+  if popup.more > 0 then
+    rows[#rows + 1] = { { string.rep(" ", numw + 2) .. "… " .. popup.more .. " more lines", p.number } }
+  end
+  -- each row's cells, tabs expanded
+  local width = 0
+  for _, row in ipairs(rows) do
+    local col = 0
+    for _, run in ipairs(row) do
+      run[1] = extent.expand(run[1], popup.tabwidth)
+      col = col + len(run[1])
+    end
+    width = math.max(width, col + 1)
+  end
+  width = math.min(width, M.max_width, vw)
+  -- below the cursor, or above when it fits better there
+  local below = vh - crow - 1
+  local y, height
+  if below >= #rows or below >= crow then
+    y, height = crow + 1, math.min(#rows, below)
+  else
+    height = math.min(#rows, crow)
+    y = crow - height
+  end
+  if height <= 0 then
+    return
+  end
+  -- short of rows: the comment above gives way first, so the definition shows
+  local spare = math.min(#rows - height, popup.line - popup.first)
+  if spare > 0 then
+    for _ = 1, spare do
+      table.remove(rows, 2)
+    end
+  end
+  local x = math.max(0, math.min(ccol, vw - width))
+  local x0 = win.width - vw
+  for r = 1, height do
+    local col = 0
+    put(win, x0 + x, y + r - 1, string.rep(" ", width), p.text .. "," .. p.popup)
+    for _, run in ipairs(rows[r]) do
+      local room = width - 1 - col
+      if room <= 0 then
+        break
+      end
+      local text = run[1]
+      if len(text) > room then
+        text = text:sub(1, utf8.offset(text, room) - 1) .. "…"
+      end
+      put(win, x0 + x + col, y + r - 1, text, run[2] .. "," .. p.popup)
+      col = col + len(text)
+    end
+  end
+end
+
+vis.events.subscribe(vis.events.UI_DRAW, function()
+  if P then
+    local win = P.win
+    if vis.win ~= win or vis.mode ~= vis.modes.NORMAL or win.selection.pos ~= P.pos then
+      close()
+    end
+  end
+  sync_keys()
+  if P and P.popup and P.win.text_pos then
+    draw(P.win)
+  end
+end)
+
+vis.events.subscribe(vis.events.WIN_CLOSE, function(win)
+  if P and P.win == win then
+    close()
+  end
+  if keyed == win then
+    keyed = nil
+  end
+end)
+
+return M
