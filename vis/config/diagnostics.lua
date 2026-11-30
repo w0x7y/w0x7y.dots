@@ -70,10 +70,11 @@ local function counts(file)
   return n
 end
 
--- Hidden while typing: insert and replace mode in a window. A : or / prompt is
--- insert mode too, in a window vis:windows() skips, and keeps them
+-- Normal mode only, like the blame: hidden in insert, replace and visual mode.
+-- Operator-pending counts as normal, or dw would flicker, and a : or / prompt keeps
+-- them: it's insert mode in a window vis:windows() skips
 local function shown()
-  if vis.mode ~= vis.modes.INSERT and vis.mode ~= vis.modes.REPLACE then
+  if vis.mode == vis.modes.NORMAL or vis.mode == vis.modes.OPERATOR_PENDING then
     return true
   end
   for win in vis:windows() do

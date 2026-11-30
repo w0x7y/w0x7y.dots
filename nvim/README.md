@@ -61,6 +61,7 @@ leader is `<space>`
 | `<leader>fd` | every diagnostic, in the quickfix list   |
 | `<leader>e`  | toggle the file explorer sidebar (netrw) |
 | `<leader>jf` | format the file or selection             |
+| `<leader>tb` | toggle the blame, kept across sessions   |
 | `S`          | flash jump                               |
 | `gd`         | go to definition                         |
 
