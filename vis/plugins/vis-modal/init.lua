@@ -54,7 +54,7 @@ M.STYLES = STYLES
 -- from a function(win) returning its { text, style } parts. A part without a style
 -- takes INVERTED. Left ones get cut to fit
 M.left, M.right = {}, {}
--- Local patch: M.name(win) may rename the file, as vis-oil does
+-- Local patch: M.name(win) may rename the file, as vis-diredit does
 M.name = nil
 
 -- Local patch: the pill caps, the Nerd Font half circles

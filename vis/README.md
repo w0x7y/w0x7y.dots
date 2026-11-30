@@ -25,7 +25,7 @@ leader is `<space>`
 | key                       | does                                          |
 | ------------------------- | --------------------------------------------- |
 | `<leader>ff`              | find files (fzf), `<C-v>` opens in a split    |
-| `<leader>e`               | edit this file's folder as a buffer (oil)     |
+| `<leader>e`               | edit this file's folder as a buffer (diredit) |
 | `<leader>y` / `<leader>p` | copy the selection / paste, system clipboard  |
 | `<Tab>` / `<S-Tab>`       | indent / dedent the selection                 |
 | `S`                       | search                                        |
@@ -51,13 +51,13 @@ menus open on the bottom line, `esc esc` or `<C-c>` closes them\
 ~ tree-sitter syntax highlighting ([vis-ts-highlight](https://github.com/w0x7y/vis-ts-highlight)) layered with lsp semantic tokens ([vis-semantic-tokens](https://github.com/w0x7y/vis-semantic-tokens)), matching neovim's rime roles except parameters (peach) and macros (lime), which get colors of their own\
 ~ relative line numbers, the cursor line shows its own\
 ~ the terminal's cursor changes shape with the mode, like neovim: a block in normal mode, a bar in insert mode, an underline in visual, replace and operator-pending mode\
-~ oil: `<leader>e` opens the file's folder as a buffer, again for the folder above it. dot folders come first, then folders, dot files and files. rename a line to rename the file, `dd` to delete it, add a line to create one (end it in `/` for a folder), and `:w` lists the changes on the bottom line and asks before doing them. `<Enter>` opens an entry\
+~ [vis-diredit](https://github.com/w0x7y/vis-diredit), oil.nvim style: `<leader>e` opens the file's folder as a buffer, again for the folder above it. dot folders come first, then folders, dot files and files. rename a line to rename the file, `dd` to delete it, add a line to create one (end it in `/` for a folder), and `:w` lists the changes on the bottom line and asks before doing them. `<Enter>` opens an entry\
 ~ smart indent while typing ([vis-smartindent](https://github.com/w0x7y/vis-smartindent)): `<Enter>` adds a level after a line ending in an open bracket, `do`, `then`, `else` or (python, yaml) `:`, and splits `{|}` over three lines. a closing bracket, `end`, `else`, `fi` or `done` dedents its line to the block's opener\
 ~ format on save through [vis-format](https://github.com/milhnl/vis-format) with stylua, clang-format, ruff, rustfmt, csharpier, prettier, zig fmt and revo fmt, all at 2 spaces, and goimports (or gofmt) for Go, which indents with tabs\
 ~ diagnostics underline the problem in its color: red error, yellow warning, blue info, cyan hint, and each line's worst problem follows the line as a pill tinted in that color. both show in normal mode only, like the blame\
 ~ indent guides ([vis-indent-guides](https://github.com/w0x7y/vis-indent-guides)): a `│` at each indent level, in rime's whitespace color\
 ~ git signs against the index, updated as you type: added lines are green, changed lines blue, and the line above removed lines red. shown on the `number`, as a `bar` in the gap before the text, as the `background` behind the number, or as a `sign`: a colored cell and a cell of the theme's `bg_alt` before the number, like gitsigns.nvim on a shaded sign column (removed lines get an underline instead, like its `▁`). a vis built with `plugins/vis-gitsigns/patches/text_pos.patch` draws its `┃` and `▁` instead of the solid cell and the underline, and shows the cursor line's last commit after it (`author, 5 days ago - summary`), like gitsigns.nvim's blame. picked in `visrc.lua` or with `:set gitsigns`: this config uses the `sign`, which widens the number column by two cells through `numberwidth`. the bar and background are the color faded into the theme's background by `opacity`, from 0 to 1: 0.1 here, set in `visrc.lua`, and 0.35 if unset. the index is read on open and save, so a `git add` from a shell shows after the next save\
-~ vis-lspc, vis-modal, vis-autoclose, vis-colorizer, vis-format and vis-fzf-open, copied into `plugins/`, their fixes marked `Local patch`. [vis-ts-highlight](https://github.com/w0x7y/vis-ts-highlight), [vis-semantic-tokens](https://github.com/w0x7y/vis-semantic-tokens), [vis-gitsigns](https://github.com/w0x7y/vis-gitsigns), [vis-cursorshape](https://github.com/w0x7y/vis-cursorshape), [vis-oil](https://github.com/w0x7y/vis-oil), [vis-smartindent](https://github.com/w0x7y/vis-smartindent), [vis-indent-guides](https://github.com/w0x7y/vis-indent-guides), [vis-cmp](https://github.com/w0x7y/vis-cmp) and [vis-peek](https://github.com/w0x7y/vis-peek) are our own (all collected in [vis-plugins-w0x7y](https://github.com/w0x7y/vis-plugins-w0x7y)) and work standalone on any vis config
+~ vis-lspc, vis-modal, vis-autoclose, vis-colorizer, vis-format and vis-fzf-open, copied into `plugins/`, their fixes marked `Local patch`. [vis-ts-highlight](https://github.com/w0x7y/vis-ts-highlight), [vis-semantic-tokens](https://github.com/w0x7y/vis-semantic-tokens), [vis-gitsigns](https://github.com/w0x7y/vis-gitsigns), [vis-cursorshape](https://github.com/w0x7y/vis-cursorshape), [vis-diredit](https://github.com/w0x7y/vis-diredit), [vis-smartindent](https://github.com/w0x7y/vis-smartindent), [vis-indent-guides](https://github.com/w0x7y/vis-indent-guides), [vis-cmp](https://github.com/w0x7y/vis-cmp) and [vis-peek](https://github.com/w0x7y/vis-peek) are our own (all collected in [vis-plugins-w0x7y](https://github.com/w0x7y/vis-plugins-w0x7y)) and work standalone on any vis config
 
 ![the same c++ with vis's lpeg lexer, with vis-ts-highlight, and with vis-semantic-tokens on top](screenshots/highlighting.png)
 
@@ -85,7 +85,7 @@ themes/                 rime's five variants, generated by its tools/build.py
 lexers/revo.lua         revo highlighting
 plugins/                vis-ts-highlight, vis-semantic-tokens, vis-lspc, vis-modal,
                         vis-autoclose, vis-colorizer, vis-format, vis-fzf-open,
-                        vis-gitsigns, vis-cursorshape, vis-oil, vis-smartindent,
+                        vis-gitsigns, vis-cursorshape, vis-diredit, vis-smartindent,
                         vis-indent-guides, vis-cmp, vis-peek, style-compat.lua
 screenshots/            the pictures in this README
 ```

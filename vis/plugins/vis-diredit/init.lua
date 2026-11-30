@@ -1,8 +1,8 @@
--- vis-oil: edit a folder like a buffer, a port of oil.nvim. Copy this folder
+-- vis-diredit: edit a folder like a buffer, a port of oil.nvim. Copy this folder
 -- next to your visrc.lua and map a key to open_parent, which opens the current
 -- file's folder, or the parent folder in an oil buffer:
 --
---   vis:map(vis.modes.NORMAL, "-", require("vis-oil").open_parent)
+--   vis:map(vis.modes.NORMAL, "-", require("vis-diredit").open_parent)
 --
 -- <Enter> opens the entry under the cursor.
 -- One entry per line, folders end in /. Rename a line to rename the entry
@@ -265,14 +265,14 @@ vis.events.subscribe(vis.events.FILE_SAVE_POST, function(file)
     vis:info("oil: " .. err)
   end
   refresh[file.path] = st.dir
-  local fd = vis:communicate("vis-oil", "true")
+  local fd = vis:communicate("vis-diredit", "true")
   if fd then
     fd:close()
   end
 end)
 
 vis.events.subscribe(vis.events.PROCESS_RESPONSE, function(name, event)
-  if name ~= "vis-oil" or (event ~= "EXIT" and event ~= "SIGNAL") then -- closing its input may kill it
+  if name ~= "vis-diredit" or (event ~= "EXIT" and event ~= "SIGNAL") then -- closing its input may kill it
     return
   end
   local current = vis.win

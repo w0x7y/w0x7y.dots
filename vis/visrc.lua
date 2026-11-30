@@ -45,10 +45,10 @@ end
 require("plugins/vis-indent-guides")
 require("plugins/vis-cursorshape")
 require("plugins/vis-smartindent")
-local oil = require("plugins/vis-oil")
--- oil's folder (not its temp file), else just the file name
+local diredit = require("plugins/vis-diredit")
+-- diredit's folder (not its temp file), else just the file name
 require("plugins/vis-modal").name = function(win)
-  return oil.folder(win) or (win.file.name and win.file.name:match("[^/]*$"))
+  return diredit.folder(win) or (win.file.name and win.file.name:match("[^/]*$"))
 end
 require("config/lsp") -- before the keys: it unmaps lspc's <Space>e
 require("plugins/vis-semantic-tokens")
@@ -74,7 +74,7 @@ for _, mode in ipairs({ normal, visual, vis.modes.OPERATOR_PENDING }) do
   vis:map(mode, "S", "<vis-search-forward>", "Search forward")
 end
 
-vis:map(normal, " e", oil.open_parent, "Edit this file's folder (oil)")
+vis:map(normal, " e", diredit.open_parent, "Edit this file's folder (diredit)")
 vis:map(normal, "-", function() end, "Nothing") -- vis can't unmap its built-in - motion
 
 vis:map(normal, " ff", ":fzf<Enter>", "Find a file")
