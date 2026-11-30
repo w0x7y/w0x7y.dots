@@ -9,7 +9,11 @@ local source_dir = debug.getinfo(1, "S").source:sub(2):match("(.*/)") or "./"
 local loader = package.loadlib(source_dir .. "ts.so", "luaopen_ts")
 local ts = loader and loader()
 if not ts then
-  return { enabled = false, error = "vis-ts-highlight: ts.so not built (run make in " .. source_dir .. ")" }
+  local err = "vis-ts-highlight: ts.so not built (run make in " .. source_dir .. ")"
+  vis.events.subscribe(vis.events.INIT, function() -- else a fresh install falls back to lpeg silently
+    vis:info(err)
+  end)
+  return { enabled = false, error = err }
 end
 
 local home = os.getenv("HOME") or ""
