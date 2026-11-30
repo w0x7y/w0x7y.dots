@@ -364,7 +364,19 @@ local function hook_server(ls, lspc)
         st.inflight = false
       end
 
+      -- ContentModified or RequestCancelled: the server dropped the answer because the text
+      -- changed under it (OmniSharp does on the didSave after a format on save), and the
+      -- spec says to ask again. Up to 3 times in a row, so a stuck server can't loop us
+      local err = method_response.error
+      if err and (err.code == -32801 or err.code == -32800) and st and (st.retries or 0) < 3 then
+        st.retries = (st.retries or 0) + 1
+        st.dirty = true
+      end
+
       if not method_response.error and method_response.result and method_response.result.data and ctx then
+        if st then
+          st.retries = 0
+        end
         local provider = self.capabilities and self.capabilities.semanticTokensProvider
         local legend = type(provider) == "table" and provider.legend or nil
         if st then
@@ -545,5 +557,24 @@ end)
 vis:command_register("semantic-tokens-refresh", function(_, _, win)
   M.refresh(win)
 end, "Re-request LSP semantic tokens for the current file")
+
+-- Semantic styles for code from an open file shown elsewhere, like a popup: text is the
+-- file's content from byte first on. Returns { from, to, style } ranges in text (from 0,
+-- to exclusive) for the cached tokens that fall in it and still match it; empty when the
+-- file has no tokens
+function M.styles_for(path, first, text)
+  local st = M.enabled and cache[path]
+  local out = {}
+  for _, tok in ipairs(st and st.tokens or {}) do
+    local from = tok.start - first
+    if from >= 0 and from + tok.len <= #text and text:sub(from + 1, from + tok.len) == tok.text then
+      local spec = resolve_style(tok.type, tok.mods)
+      if spec then
+        out[#out + 1] = { from, from + tok.len, spec }
+      end
+    end
+  end
+  return out
+end
 
 return M

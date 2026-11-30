@@ -120,7 +120,8 @@ function M.hover_text(contents)
 end
 
 -- Markdown as lines of at most width cells for a plain popup: rules become a blank line,
--- blank runs one, and heading marks, ** and backticks outside code go. The second result marks the lines of
+-- blank runs one, and outside code heading marks, ** and backticks go, and a backslash
+-- escaping punctuation (\-, \.) leaves just the punctuation. The second result marks the lines of
 -- fenced code with their language (the fence's, or true). At most max lines
 function M.markdown(text, width, max)
   local out, code = {}, {}
@@ -136,7 +137,8 @@ function M.markdown(text, width, max)
     else
       local line = source:gsub("%s+$", "")
       if not fence then
-        line = line:find("^%s*[-*_][-*_][-*_]+$") and "" or line:gsub("^%s*#+%s+", ""):gsub("%*%*", ""):gsub("`", "")
+        line = line:find("^%s*[-*_][-*_][-*_]+$") and ""
+          or line:gsub("^%s*#+%s+", ""):gsub("%*%*", ""):gsub("`", ""):gsub("\\(%p)", "%1")
       end
       if line == "" then
         if not blank then

@@ -317,6 +317,32 @@ local function get_tree(file, lang_name, entry)
   return tree, content
 end
 
+-- Tree-sitter styles for a piece of text outside a buffer, like a popup's code, the same
+-- way the buffer gets them: { from, to, style } byte ranges (from 0, to exclusive) in the
+-- query's order, so a later one wins. name is a vis syntax or a tree-sitter language;
+-- nil when there is no parser for it
+function M.styles_for(text, name)
+  local entry = name and text ~= "" and get_lang(M.syntax_map[name] or name)
+  local tree = entry and entry.parser:parse(text)
+  if not tree then
+    return nil
+  end
+  local out, cache = {}, {}
+  local captures = entry.query:captures(tree, text, 0, #text)
+  for i = 1, #captures, 3 do
+    local capture = captures[i]
+    local spec = cache[capture]
+    if spec == nil then
+      spec = resolve_style(capture) or false
+      cache[capture] = spec
+    end
+    if spec then
+      out[#out + 1] = { captures[i + 1], captures[i + 2], spec }
+    end
+  end
+  return out
+end
+
 function M.clear_cache()
   langs = {}
   trees = setmetatable({}, { __mode = "k" })

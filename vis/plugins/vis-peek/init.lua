@@ -114,7 +114,7 @@ local function reader(path)
       local lines = win.file.lines
       return function(i)
         return i >= 1 and i <= #lines and lines[i] or nil
-      end, win.syntax
+      end, win.syntax, true
     end
   end
   local lines, f = {}, io.open(path)
@@ -137,23 +137,41 @@ local function reader(path)
   end, syntax
 end
 
--- Lines of code as { text, style } runs per line, lexed together so a comment or string
--- spanning lines stays one, colored by the theme like the buffer
-local function highlight(code, syntax, p)
-  local lexers = vis.lexers
-  local ok, lexer = pcall(lexers.load, syntax, nil, true)
+-- Lines of code as { text, style } runs per line, colored like the buffer: tree-sitter
+-- (vis-treesitter) or else vis's lexer, then the server's semantic tokens
+-- (vis-semantic-tokens) when the code comes from an open file (sem: { path, first byte }).
+-- The lines go together, so a comment or string spanning them stays one
+local function highlight(code, syntax, p, sem)
   local text = table.concat(code, "\n")
-  local styles = {} -- by byte: the run's style
-  if ok and lexer and syntax then
-    local tokens, from = lexer:lex(text, 1), 1
-    for i = 1, #tokens, 2 do
-      local spec = lexers["STYLE_" .. tokens[i]:upper():gsub("%.", "_")]
-      local fore = type(spec) == "string" and spec:match("fore:([^,]+)")
-      for b = from, tokens[i + 1] - 1 do
-        styles[b] = fore and "fore:" .. fore or nil
+  local styles = {} -- by byte from 1: the run's style
+  local function paint(ranges) -- { from, to, style } from 0, to exclusive; a later one wins
+    for _, r in ipairs(ranges or {}) do
+      for b = r[1] + 1, r[2] do
+        styles[b] = r[3]
       end
-      from = tokens[i + 1]
     end
+  end
+  local treesitter = find_module("vis-treesitter")
+  local ranges = treesitter and treesitter.styles_for and syntax and treesitter.styles_for(text, syntax)
+  if ranges then
+    paint(ranges)
+  else
+    local lexers = vis.lexers
+    local ok, lexer = pcall(lexers.load, syntax, nil, true)
+    if ok and lexer and syntax then
+      local tokens, from = lexer:lex(text, 1), 1
+      for i = 1, #tokens, 2 do
+        local spec = lexers["STYLE_" .. tokens[i]:upper():gsub("%.", "_")]
+        for b = from, tokens[i + 1] - 1 do
+          styles[b] = type(spec) == "string" and spec ~= "" and spec or nil
+        end
+        from = tokens[i + 1]
+      end
+    end
+  end
+  local semantic = sem and find_module("vis-semantic-tokens")
+  if semantic and semantic.styles_for then
+    paint(semantic.styles_for(sem[1], sem[2], text))
   end
   local lines, byte = {}, 1
   for _, line in ipairs(code) do
@@ -199,7 +217,7 @@ end
 -- Rows for a definition at path:line: a title, then the comment above it and its
 -- source, each with its line number
 local function build(path, line, last, tabwidth)
-  local get, syntax = reader(path)
+  local get, syntax, open = reader(path)
   if not get(line) then
     return nil
   end
@@ -211,13 +229,15 @@ local function build(path, line, last, tabwidth)
   for i = first, shown do
     code[#code + 1] = get(i)
   end
-  return { title = short(path) .. ":" .. line, first = first, line = line, code = code, more = last - shown, syntax = syntax, tabwidth = tabwidth }
-end
-
--- The name under the cursor, for a hover's title
-local function word_at(win)
-  local range = win.file:text_object_word(win.selection.pos)
-  return range and win.file:content(range) or ""
+  local sem -- where the code starts in an open file, for its semantic tokens
+  if open then
+    local byte = 0
+    for i = 1, first - 1 do
+      byte = byte + #get(i) + 1
+    end
+    sem = { path, byte }
+  end
+  return { title = short(path) .. ":" .. line, first = first, line = line, code = code, more = last - shown, syntax = syntax, tabwidth = tabwidth, sem = sem }
 end
 
 -- The server's hover docs for the name, when it has no definition to show
@@ -241,7 +261,7 @@ local function hover(win, ls, params, id)
         vis:info("vis-peek: no definition or hover here")
       else
         local tabwidth = math.max(1, win.options.tabwidth or 8)
-        P.popup = { hover = true, title = "hover: " .. word_at(win), lines = lines, code = code, syntax = win.syntax, tabwidth = tabwidth }
+        P.popup = { hover = true, lines = lines, code = code, syntax = win.syntax, tabwidth = tabwidth }
       end
       vis:redraw()
     end,
@@ -337,16 +357,25 @@ local function draw(win)
     return
   end
   local p = palette()
-  local rows = { { { " " .. popup.title, p.title } } }
-  if popup.hover then -- docs: code blocks highlighted, the rest plain
-    for i, line in ipairs(popup.lines) do
-      local lang = popup.code[i]
-      local runs = lang and highlight({ line }, lang ~= true and lang or popup.syntax, p)[1] or { { line, p.text } }
-      rows[#rows + 1] = { { " ", p.text }, table.unpack(runs) }
+  local rows = {}
+  if popup.hover then -- docs: each code block highlighted whole, the rest plain
+    local i = 1
+    while i <= #popup.lines do
+      local lang, j = popup.code[i], i
+      while j < #popup.lines and popup.code[j + 1] == lang do
+        j = j + 1
+      end
+      local block = { table.unpack(popup.lines, i, j) }
+      local runs = lang and highlight(block, lang ~= true and lang or popup.syntax, p) or {}
+      for k, line in ipairs(block) do
+        rows[#rows + 1] = { { " ", p.text }, table.unpack(runs[k] or { { line, p.text } }) }
+      end
+      i = j + 1
     end
   else
+    rows[1] = { { " " .. popup.title, p.title } }
     local numw = #tostring(popup.first + #popup.code - 1)
-    for i, line in ipairs(highlight(popup.code, popup.syntax, p)) do
+    for i, line in ipairs(highlight(popup.code, popup.syntax, p, popup.sem)) do
       local n = popup.first + i - 1
       rows[#rows + 1] = { { string.format(" %" .. numw .. "d ", n), n == popup.line and p.current or p.number }, table.unpack(line) }
     end

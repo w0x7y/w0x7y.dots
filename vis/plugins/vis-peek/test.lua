@@ -85,6 +85,8 @@ md = extent.markdown("one two three four", 9, 10)
 check("markdown wraps", table.concat(md, "|") == "one two|three|four")
 md = extent.markdown("### type-alias `auto`\n\n**double** here", 40, 10)
 check("markdown marks", table.concat(md, "|") == "type-alias auto||double here")
+md = extent.markdown("Represents a 32\\-bit signed integer\\.\n```c\nprintf(\"a\\n\");\n```", 60, 10)
+check("markdown escapes, not in code", md[1] == "Represents a 32-bit signed integer." and md[2] == 'printf("a\\n");')
 check("past the end", extent.extent(lua, 99, 2, 50) == 99)
 
 if failed == 0 then
