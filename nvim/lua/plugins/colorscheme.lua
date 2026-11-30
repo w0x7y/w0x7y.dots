@@ -5,7 +5,16 @@ return {
   config = function()
     -- transparent: no editor background, so the terminal's glass (ghostty's
     -- background-opacity and swayfx blur) shows through
-    require("rime").setup({ transparent = true })
+    require("rime").setup({
+      transparent = true,
+      -- Git signs on a strip one shade lighter than the editor. Set here, not after
+      -- :colorscheme, so gitsigns' staged and changedelete signs inherit the strip
+      on_highlights = function(h, c)
+        h.GitSignsAdd = { fg = c.green, bg = c.bg_alt }
+        h.GitSignsChange = { fg = c.blue, bg = c.bg_alt }
+        h.GitSignsDelete = { fg = c.red, bg = c.bg_alt }
+      end,
+    })
     -- Variants: rime, rime-frost, rime-glacier, rime-aurora, rime-abyss.
     -- Start in the desktop's variant: ~/.config/sway/scripts/theme.sh writes
     -- it here (and recolors running nvims itself).

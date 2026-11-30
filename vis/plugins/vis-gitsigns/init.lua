@@ -17,8 +17,10 @@ M.displays = {
   number = "fore:{color},bold", -- the number
   bar = "back:{tint}", -- the gap before the text
   background = "fore:{text},bold,back:{tint}", -- behind the number
+  sign = "back:{color}", -- a bar and a shaded cell before the number, like gitsigns.nvim
 }
-M.colors = { add = "green", change = "blue", removed = "red" } -- removed marks the line below
+M.colors = { add = "green", change = "blue", removed = "red" } -- removed marks the line above
+M.shade = nil -- the sign display's cell after the bar, as #rrggbb: the theme sets it
 M.opacity = 0.35 -- how much of the color a tint keeps, 0 to 1
 M.base = nil -- the background tints fade into, as #rrggbb: the theme sets it
 M.max_size = 1024 * 1024 -- bigger files get no signs
@@ -150,7 +152,7 @@ local function compute(st, content)
       marks[pre + j] = first_old + j - first <= last_old and "change" or "add"
     end
     if last_old - first_old > last - first then -- more lines went than came
-      removed[math.min(pre + last + 1, shown)] = true
+      removed[math.min(math.max(pre + last, 1), shown)] = true
     end
   end)
   st.content, st.lines, st.marks, st.removed = content, lines, marks, removed
@@ -191,7 +193,21 @@ local function signs(file)
   return st
 end
 
+-- The sign display needs two blank cells before the longest number, and vis
+-- right-aligns numbers in at least numberwidth cells: 0 hands it back to vis.
+-- shortcut: owns numberwidth, so a :set numberwidth is undone; track ours if one is wanted
+local function reserve(win, st)
+  local want = (st and M.display == "sign") and #tostring(#st.lines) + 3 or 0
+  if win.options.numberwidth ~= want then
+    win.options.numberwidth = want
+  end
+  return want
+end
+
 vis.events.subscribe(vis.events.FILE_OPEN, load_base)
+vis.events.subscribe(vis.events.WIN_OPEN, function(win) -- before the first draw
+  reserve(win, signs(win.file))
+end)
 vis.events.subscribe(vis.events.FILE_SAVE_POST, load_base)
 vis.events.subscribe(vis.events.FILE_CLOSE, function(file)
   if file.path then
@@ -239,21 +255,42 @@ end
 
 vis:option_register("gitsigns", "string", function(display)
   if not M.displays[display] then
-    vis:info("gitsigns: number, bar or background")
+    vis:info("gitsigns: number, bar, background or sign")
     return false
   end
   M.display = display
+  for win in vis:windows() do
+    reserve(win, signs(win.file))
+  end
   return true
-end, "Git signs display: number, bar or background")
+end, "Git signs display: number, bar, background or sign")
+
+-- Styles cells x to last (or just x) of the rows in one style, drawing text in
+-- them if given: that needs a vis with patches/text_pos.patch
+local function paint(win, spec, rows, x, last, text)
+  if #rows > 0 then
+    define_style(win, STYLE, spec)
+    for _, y in ipairs(rows) do
+      for col = x, last or x do
+        if text then
+          win:text_pos(STYLE, col, y, text)
+        else
+          win:style_pos(STYLE, col, y)
+        end
+      end
+    end
+  end
+end
 
 -- Styles sidebar cells: vis draws the sidebar after WIN_HIGHLIGHT
 vis.events.subscribe(vis.events.UI_DRAW, function()
   local display = M.displays[M.display] and M.display or "number"
   for win in vis:windows() do
     local st = signs(win.file)
+    local reserved = reserve(win, st) -- takes effect next draw if the line count grew a digit
     local viewport = win.viewport
     local sidebar = win.width - viewport.width
-    if st and sidebar > 1 then
+    if st and sidebar > 1 and sidebar >= reserved then
       local first, last = 0, sidebar - 2 -- the number; the gap is the last cell
       if display == "bar" then
         first, last = sidebar - 1, sidebar - 1
@@ -271,14 +308,24 @@ vis.events.subscribe(vis.events.UI_DRAW, function()
         end
         row = row + 1 + math.floor(width(st.lines[line] or "", tabwidth) / viewport.width)
       end
-      for kind, list in pairs(rows) do
-        if #list > 0 then
-          define_style(win, STYLE, style_for(M.displays[display], M.colors[kind]))
-          for _, y in ipairs(list) do
-            for x = first, last do
-              win:style_pos(STYLE, x, y)
-            end
+      if display == "sign" then -- cell 0 the bar, cell 1 the shade
+        local shade = M.shade and ",back:" .. M.shade or ""
+        for kind, list in pairs(rows) do
+          local color = M.colors[kind]
+          if win.text_pos then -- gitsigns.nvim's own glyphs
+            paint(win, "fore:" .. color .. shade, list, 0, 0, kind == "removed" and "▁" or "┃")
+          elseif kind == "removed" then -- an underlined space, as its ▁
+            paint(win, "fore:" .. color .. ",underlined" .. shade, list, 0)
+          else
+            paint(win, "back:" .. color, list, 0)
           end
+          if M.shade then
+            paint(win, "back:" .. M.shade, list, 1)
+          end
+        end
+      else
+        for kind, list in pairs(rows) do
+          paint(win, style_for(M.displays[display], M.colors[kind]), list, first, last)
         end
       end
     end

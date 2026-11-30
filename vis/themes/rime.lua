@@ -231,6 +231,7 @@ if gitsigns then
 	gitsigns.colors.change = c.blue
 	gitsigns.colors.removed = c.red
 	gitsigns.base = c.bg -- bar and background tints fade into it
+	gitsigns.shade = c.bg_alt -- the sign display's strip, one shade above the editor
 end
 
 -- vis-oil: folders in blue
