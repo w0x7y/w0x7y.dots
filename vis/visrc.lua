@@ -56,6 +56,8 @@ require("config/diagnostics")
 require("plugins/vis-cmp").details = false -- after config/lsp, so its <C-space> replaces lspc's. Names only: K shows the rest
 require("plugins/vis-peek") -- K: the definition under the cursor; after config/lsp, which unmaps lspc's K
 require("config/format")
+-- :fzf [fzf arguments] picks a file: <Enter> opens it here, <C-s> or <C-v> in a split
+require("plugins/vis-fzf-open").fzf_path = "FZF_DEFAULT_COMMAND='fd --type f -E node_modules -E bin -E obj' fzf"
 
 -- Keys: leader is <Space>, LSP keys are in config/lsp.lua
 
@@ -72,28 +74,10 @@ for _, mode in ipairs({ normal, visual, vis.modes.OPERATOR_PENDING }) do
   vis:map(mode, "S", "<vis-search-forward>", "Search forward")
 end
 
-local fd = "fd --type f -E node_modules -E bin -E obj </dev/null"
-
--- Opens the first path cmd prints, in a new window if this one is modified
-local function open_from(cmd)
-  local status, out = vis:pipe(cmd, false)
-  vis:redraw()
-  local path = status == 0 and out and out:match("[^\n]+")
-  if not path then
-    return false
-  end
-  vis:command((vis.win.file.modified and "open " or "e ") .. path:gsub("[\\\t \"']", "\\%1"))
-  return true
-end
-
-local function find()
-  open_from(fd .. " | vis-menu -b -i -p find")
-end
-
 vis:map(normal, " e", oil.open_parent, "Edit this file's folder (oil)")
 vis:map(normal, "-", function() end, "Nothing") -- vis can't unmap its built-in - motion
 
-vis:map(normal, " ff", find, "Find a file")
+vis:map(normal, " ff", ":fzf<Enter>", "Find a file")
 
 vis:map(normal, " tb", function()
   local gitsigns = require("plugins/vis-gitsigns")
@@ -106,12 +90,3 @@ vis:map(normal, " tb", function()
   end
   vis:info("blame " .. (gitsigns.blame and "on" or "off"))
 end, "Toggle the cursor line's blame, remembered across sessions")
-
-vis:command_register("find", function(argv)
-  local query = table.concat(argv, " ")
-  if query == "" then
-    find()
-  elseif not open_from(fd .. " | fzf --filter='" .. query:gsub("'", "'\\''") .. "' | head -n 1") then
-    vis:info("No file matches " .. query)
-  end
-end, "Open a file: a menu, or the best match for the argument")
