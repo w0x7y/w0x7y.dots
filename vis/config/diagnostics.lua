@@ -70,9 +70,10 @@ local function counts(file)
   return n
 end
 
--- Operator-pending counts as normal, or dw would flicker
+-- Hidden while typing: insert and replace mode in a window. A : or / prompt is
+-- insert mode too, in a window vis:windows() skips, and keeps them
 local function shown()
-  if vis.mode == vis.modes.NORMAL or vis.mode == vis.modes.OPERATOR_PENDING then
+  if vis.mode ~= vis.modes.INSERT and vis.mode ~= vis.modes.REPLACE then
     return true
   end
   for win in vis:windows() do
@@ -80,7 +81,7 @@ local function shown()
       return false
     end
   end
-  return true -- a : or / prompt, which vis:windows() skips
+  return true
 end
 
 -- The text the servers last got, including lspc's own sends

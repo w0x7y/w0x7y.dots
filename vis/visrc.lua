@@ -32,7 +32,15 @@ require("plugins/vis-autoclose")
 require("plugins/vis-colorizer")
 require("plugins/vis-gitsigns").display = "sign" -- "number", "bar", "background" or "sign"
 require("plugins/vis-gitsigns").opacity = 0.1 -- 0 = invisible, 1 = solid like before
-require("plugins/vis-gitsigns").blame = true -- the cursor line's last commit after its end
+-- The cursor line's last commit after its end, on unless <leader>tb turned it off
+local blame_state = (os.getenv("XDG_STATE_HOME") or os.getenv("HOME") .. "/.local/state") .. "/vis/blame"
+do
+  local f = io.open(blame_state)
+  require("plugins/vis-gitsigns").blame = not (f and f:read("l") == "off")
+  if f then
+    f:close()
+  end
+end
 require("plugins/vis-indent-guides")
 require("plugins/vis-cursor")
 require("plugins/vis-smartindent")
@@ -83,6 +91,18 @@ vis:map(normal, " e", oil.open_parent, "Edit this file's folder (oil)")
 vis:map(normal, "-", function() end, "Nothing") -- vis can't unmap its built-in - motion
 
 vis:map(normal, " ff", find, "Find a file")
+
+vis:map(normal, " tb", function()
+  local gitsigns = require("plugins/vis-gitsigns")
+  gitsigns.blame = not gitsigns.blame
+  os.execute("mkdir -p '" .. blame_state:match("^(.*)/"):gsub("'", "'\\''") .. "'")
+  local f = io.open(blame_state, "w")
+  if f then
+    f:write(gitsigns.blame and "on\n" or "off\n")
+    f:close()
+  end
+  vis:info("blame " .. (gitsigns.blame and "on" or "off"))
+end, "Toggle the cursor line's blame, remembered across sessions")
 
 vis:command_register("find", function(argv)
   local query = table.concat(argv, " ")
