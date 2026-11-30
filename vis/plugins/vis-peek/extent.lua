@@ -100,6 +100,73 @@ function M.location(result)
   return M.uri_to_path(uri), math.floor(name.start.line) + 1, full and math.floor(full["end"].line) + 1
 end
 
+-- Hover contents (a string, { kind, value } markup, { language, value }, or a list of
+-- those) as markdown text
+function M.hover_text(contents)
+  if type(contents) == "string" then
+    return contents
+  elseif type(contents) ~= "table" then
+    return ""
+  elseif contents.language then
+    return "```" .. contents.language .. "\n" .. (contents.value or "") .. "\n```"
+  elseif contents.value then
+    return contents.value
+  end
+  local parts = {}
+  for _, part in ipairs(contents) do
+    parts[#parts + 1] = M.hover_text(part)
+  end
+  return table.concat(parts, "\n\n")
+end
+
+-- Markdown as lines of at most width cells for a plain popup: rules become a blank line,
+-- blank runs one, and heading marks, ** and backticks outside code go. The second result marks the lines of
+-- fenced code with their language (the fence's, or true). At most max lines
+function M.markdown(text, width, max)
+  local out, code = {}, {}
+  local fence, blank = nil, true
+  local function add(line)
+    out[#out + 1] = line
+    code[#out] = fence
+  end
+  for source in (text .. "\n"):gmatch("([^\n]*)\n") do
+    local opens = source:match("^%s*```(%S*)")
+    if opens then
+      fence = not fence and (opens ~= "" and opens or true) or nil
+    else
+      local line = source:gsub("%s+$", "")
+      if not fence then
+        line = line:find("^%s*[-*_][-*_][-*_]+$") and "" or line:gsub("^%s*#+%s+", ""):gsub("%*%*", ""):gsub("`", "")
+      end
+      if line == "" then
+        if not blank then
+          add("")
+          blank = true
+        end
+      else
+        blank = false
+        repeat
+          local cut = line
+          if utf8.len(line) and utf8.len(line) > width then
+            local limit = utf8.offset(line, width + 1) - 1
+            local space = line:sub(1, limit):find("%s[^%s]*$")
+            cut = line:sub(1, space and space > 1 and space - 1 or limit)
+          end
+          add(cut)
+          line = line:sub(#cut + 1):gsub("^%s+", "")
+        until line == "" or #out >= max
+      end
+    end
+    if #out >= max then
+      break
+    end
+  end
+  while out[#out] == "" do
+    out[#out] = nil
+  end
+  return out, code
+end
+
 -- A line with tabs expanded to spaces, for a popup that gives each character a cell
 function M.expand(text, tabwidth)
   local out, col = {}, 0

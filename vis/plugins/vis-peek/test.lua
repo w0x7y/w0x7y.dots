@@ -73,6 +73,18 @@ check("location", path == "/a b.cpp" and line == 2 and math.type(line) == "integ
 path, line, last = extent.location({ { targetUri = "file:///x.lua", targetSelectionRange = { start = { line = 9.0 } }, targetRange = { ["end"] = { line = 14.0 } } } })
 check("location link", path == "/x.lua" and tostring(line) == "10" and last == 15)
 check("no location", extent.location({}) == nil and extent.location(nil) == nil)
+
+-- hover
+check("hover string", extent.hover_text("plain") == "plain")
+check("hover markup", extent.hover_text({ kind = "markdown", value = "**x**" }) == "**x**")
+check("hover marked string", extent.hover_text({ language = "lua", value = "local x" }) == "```lua\nlocal x\n```")
+check("hover list", extent.hover_text({ "a", { language = "c", value = "int x;" } }) == "a\n\n```c\nint x;\n```")
+local md, code = extent.markdown("```lua\nlocal x = `y`\n```\n---\n\n\nsee `x` here", 40, 10)
+check("markdown", table.concat(md, "|") == "local x = `y`||see x here" and code[1] == "lua" and code[3] == nil)
+md = extent.markdown("one two three four", 9, 10)
+check("markdown wraps", table.concat(md, "|") == "one two|three|four")
+md = extent.markdown("### type-alias `auto`\n\n**double** here", 40, 10)
+check("markdown marks", table.concat(md, "|") == "type-alias auto||double here")
 check("past the end", extent.extent(lua, 99, 2, 50) == 99)
 
 if failed == 0 then

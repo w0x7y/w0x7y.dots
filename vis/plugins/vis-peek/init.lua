@@ -76,12 +76,12 @@ local function path_to_uri(path)
   end)
 end
 
--- The first of vis-lspc's servers for the file that finds definitions
-local function server(file)
+-- The first of vis-lspc's servers for the file with a capability (definitionProvider, ...)
+local function server(file, capability)
   local lspc = find_module("vis-lspc")
   local open = lspc and lspc.open_files and file.path and lspc.open_files[file.path]
   for ls in pairs(open and open.language_servers or {}) do
-    if ls.initialized and ls.capabilities and ls.capabilities.definitionProvider then
+    if ls.initialized and ls.capabilities and ls.capabilities[capability] then
       return ls
     end
   end
@@ -214,6 +214,40 @@ local function build(path, line, last, tabwidth)
   return { title = short(path) .. ":" .. line, first = first, line = line, code = code, more = last - shown, syntax = syntax, tabwidth = tabwidth }
 end
 
+-- The name under the cursor, for a hover's title
+local function word_at(win)
+  local range = win.file:text_object_word(win.selection.pos)
+  return range and win.file:content(range) or ""
+end
+
+-- The server's hover docs for the name, when it has no definition to show
+local function hover(win, ls, params, id)
+  if not ls then
+    close()
+    vis:info("vis-peek: no definition or hover here")
+    return vis:redraw()
+  end
+  hook(ls)
+  ls:call_method("textDocument/hover", params, win, {
+    vis_peek = function(result)
+      if not P or P.id ~= id then
+        return
+      end
+      local text = extent.hover_text(type(result) == "table" and result.contents)
+      local width = math.min(M.max_width, win.viewport.width) - 3
+      local lines, code = extent.markdown(text, math.max(10, width), M.max_lines)
+      if #lines == 0 then
+        close()
+        vis:info("vis-peek: no definition or hover here")
+      else
+        local tabwidth = math.max(1, win.options.tabwidth or 8)
+        P.popup = { hover = true, title = "hover: " .. word_at(win), lines = lines, code = code, syntax = win.syntax, tabwidth = tabwidth }
+      end
+      vis:redraw()
+    end,
+  })
+end
+
 local function peek()
   local win = vis.win
   if P and P.win == win then
@@ -223,20 +257,24 @@ local function peek()
   if not win.text_pos then
     return
   end
-  local ls = server(win.file)
-  if not ls then
-    vis:info("vis-peek: no language server finds definitions here")
+  local ls, hover_ls = server(win.file, "definitionProvider"), server(win.file, "hoverProvider")
+  if not ls and not hover_ls then
+    vis:info("vis-peek: no language server here")
     return
   end
   serial = serial + 1
   local id, sel = serial, win.selection
   P = { id = id, win = win, pos = sel.pos }
-  hook(ls)
+  ls = ls or hover_ls
   ls:send_did_change(win.file)
   local params = {
     textDocument = { uri = path_to_uri(win.file.path) },
     position = { line = sel.line - 1, character = #text_before(win.file, sel.pos) },
   }
+  if not ls.capabilities.definitionProvider then
+    return hover(win, hover_ls, params, id)
+  end
+  hook(ls)
   ls:call_method("textDocument/definition", params, win, {
     vis_peek = function(result)
       if not P or P.id ~= id then
@@ -244,12 +282,10 @@ local function peek()
       end
       local path, line, last = extent.location(result)
       local popup = path and build(path, line, last, math.max(1, win.options.tabwidth or 8))
-      if not popup then
-        close()
-        vis:info("vis-peek: no definition found")
-      else
-        P.popup = popup
+      if not popup then -- no definition: the hover docs, if the server has some
+        return hover(win, hover_ls, params, id)
       end
+      P.popup = popup
       vis:redraw()
     end,
   })
@@ -301,15 +337,22 @@ local function draw(win)
     return
   end
   local p = palette()
-  local numw = #tostring(popup.first + #popup.code - 1)
   local rows = { { { " " .. popup.title, p.title } } }
-  local runs = highlight(popup.code, popup.syntax, p)
-  for i, line in ipairs(runs) do
-    local n = popup.first + i - 1
-    rows[#rows + 1] = { { string.format(" %" .. numw .. "d ", n), n == popup.line and p.current or p.number }, table.unpack(line) }
-  end
-  if popup.more > 0 then
-    rows[#rows + 1] = { { string.rep(" ", numw + 2) .. "… " .. popup.more .. " more lines", p.number } }
+  if popup.hover then -- docs: code blocks highlighted, the rest plain
+    for i, line in ipairs(popup.lines) do
+      local lang = popup.code[i]
+      local runs = lang and highlight({ line }, lang ~= true and lang or popup.syntax, p)[1] or { { line, p.text } }
+      rows[#rows + 1] = { { " ", p.text }, table.unpack(runs) }
+    end
+  else
+    local numw = #tostring(popup.first + #popup.code - 1)
+    for i, line in ipairs(highlight(popup.code, popup.syntax, p)) do
+      local n = popup.first + i - 1
+      rows[#rows + 1] = { { string.format(" %" .. numw .. "d ", n), n == popup.line and p.current or p.number }, table.unpack(line) }
+    end
+    if popup.more > 0 then
+      rows[#rows + 1] = { { string.rep(" ", numw + 2) .. "… " .. popup.more .. " more lines", p.number } }
+    end
   end
   -- each row's cells, tabs expanded
   local width = 0
@@ -335,7 +378,7 @@ local function draw(win)
     return
   end
   -- short of rows: the comment above gives way first, so the definition shows
-  local spare = math.min(#rows - height, popup.line - popup.first)
+  local spare = popup.hover and 0 or math.min(#rows - height, popup.line - popup.first)
   if spare > 0 then
     for _ = 1, spare do
       table.remove(rows, 2)
