@@ -10,10 +10,10 @@ ghostty, tmux and nvim together
 
 ```sh
 git clone https://github.com/w0x7y/w0x7y.dots
-cp -r w0x7y.dots/{nvim,vis,ghostty,tmux,fish} ~/.config/
+cp -r w0x7y.dots/{nvim,ghostty,tmux,fish} ~/.config/
 ```
 
-copy only the folders you want. each one's readme lists what it needs
+copy only the folders you want. for vis, follow its [install instructions](vis/#install) to set up vis-plug and build the tree-sitter module. each readme lists its dependencies
 
 ### what's in it
 

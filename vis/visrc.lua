@@ -31,21 +31,29 @@ require("plugins/vis-ts-highlight")
 require("plugins/vis-modal") -- status line
 require("plugins/vis-autoclose")
 require("plugins/vis-colorizer")
-require("plugins/vis-gitsigns").display = "sign" -- "number", "bar", "background" or "sign"
-require("plugins/vis-gitsigns").opacity = 0.1 -- 0 = invisible, 1 = solid like before
+
+local plug = require("plugins/vis-plug")
+plug.init({
+  { "w0x7y/vis-gitsigns", alias = "gitsigns" },
+  { "w0x7y/vis-indent-guides" },
+  { "w0x7y/vis-cursorshape" },
+  { "w0x7y/vis-smartindent" },
+  { "w0x7y/vis-diredit", alias = "diredit" },
+}, true)
+
+local gitsigns = plug.plugins.gitsigns
+gitsigns.display = "sign" -- "number", "bar", "background" or "sign"
+gitsigns.opacity = 0.1 -- 0 = invisible, 1 = solid like before
 -- The cursor line's last commit after its end, on unless <leader>tb turned it off
 local blame_state = (os.getenv("XDG_STATE_HOME") or os.getenv("HOME") .. "/.local/state") .. "/vis/blame"
 do
   local f = io.open(blame_state)
-  require("plugins/vis-gitsigns").blame = not (f and f:read("l") == "off")
+  gitsigns.blame = not (f and f:read("l") == "off")
   if f then
     f:close()
   end
 end
-require("plugins/vis-indent-guides")
-require("plugins/vis-cursorshape")
-require("plugins/vis-smartindent")
-local diredit = require("plugins/vis-diredit")
+local diredit = plug.plugins.diredit
 -- diredit's folder (not its temp file), else just the file name
 require("plugins/vis-modal").name = function(win)
   return diredit.folder(win) or (win.file.name and win.file.name:match("[^/]*$"))
@@ -80,7 +88,6 @@ vis:map(normal, "-", function() end, "Nothing") -- vis can't unmap its built-in 
 vis:map(normal, " ff", ":fzf<Enter>", "Find a file")
 
 vis:map(normal, " tb", function()
-  local gitsigns = require("plugins/vis-gitsigns")
   gitsigns.blame = not gitsigns.blame
   os.execute("mkdir -p '" .. blame_state:match("^(.*)/"):gsub("'", "'\\''") .. "'")
   local f = io.open(blame_state, "w")
