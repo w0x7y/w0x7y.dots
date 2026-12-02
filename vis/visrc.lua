@@ -36,7 +36,7 @@ require("plugins/vis-colorizer")
 local plug = require("plugins/vis-plug")
 plug.init({
   { "w0x7y/vis-gitsigns", alias = "gitsigns" },
-  { "w0x7y/vis-indent-guides" },
+  { "w0x7y/vis-indent-guides", alias = "guides" },
   { "w0x7y/vis-cursorshape" },
   { "w0x7y/vis-smartindent" },
   { "w0x7y/vis-diredit", alias = "diredit" },
@@ -46,25 +46,8 @@ local gitsigns = plug.plugins.gitsigns
 gitsigns.display = "sign" -- "number", "bar", "background" or "sign"
 gitsigns.opacity = 0.1 -- 0 = invisible, 1 = solid like before
 
--- A filled guide cell needs less contrast than a thin glyph.
-vis.events.subscribe(vis.events.START, function()
-  if vis.win.text_pos then
-    return
-  end
-  local guides = package.loaded["plugins/vis-indent-guides"]
-  local base = gitsigns.base
-  local guide = guides and guides.style:match("fore:(#%x%x%x%x%x%x)")
-  if not guide or not base or not base:match("^#%x%x%x%x%x%x$") then
-    return
-  end
-  local shade = "#"
-  for i = 2, 6, 2 do
-    local bg = tonumber(base:sub(i, i + 1), 16)
-    local fg = tonumber(guide:sub(i, i + 1), 16)
-    shade = shade .. ("%02x"):format(math.floor(bg + (fg - bg) * 0.35 + 0.5))
-  end
-  guides.style = "back:" .. shade
-end)
+local guides = plug.plugins.guides
+guides.opacity = 0.35 -- stock vis: 0 = invisible, 1 = solid; set guides.background for a custom color
 
 -- The cursor line's last commit after its end, on unless <leader>tb turned it off
 local blame_state = (os.getenv("XDG_STATE_HOME") or os.getenv("HOME") .. "/.local/state") .. "/vis/blame"

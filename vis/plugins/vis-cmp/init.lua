@@ -278,6 +278,21 @@ local function label_of(item)
   return name or item.label
 end
 
+local function dedupe(items)
+  if M.details then
+    return items
+  end
+  local seen, once = {}, {}
+  for _, item in ipairs(items) do
+    local key = label_of(item) .. "\0" .. item.kind
+    if not seen[key] then
+      seen[key] = true
+      once[#once + 1] = item
+    end
+  end
+  return once
+end
+
 -- Matches the session's items against the typed word into S.shown
 local function refilter(ctx)
   local query = ctx.word
@@ -303,32 +318,23 @@ local function refilter(ctx)
     end
   end
   fuzzy.sort(shown)
-  if not M.details then -- overloads look the same without their signatures: keep the best
-    local seen, once = {}, {}
-    for _, item in ipairs(shown) do
-      local key = label_of(item) .. "\0" .. item.kind
-      if not seen[key] then
-        seen[key] = true
-        once[#once + 1] = item
-      end
-    end
-    shown = once
-  end
-  S.shown = shown
+  S.all = all
+  S.shown = dedupe(shown)
   S.pick, S.top = nil, 1
 end
 
 local resolve
 
-local function request_lsp(win, ctx, trigger, done)
+local function request_lsp(win, ctx, trigger, done, at_start)
   local id = S.id
   local list = servers(win.file)
   local pending = #list
+  local character = at_start and (#ctx.before - #ctx.word) or #ctx.before
   for _, ls in ipairs(list) do
     ls:send_did_change(win.file)
     local params = {
       textDocument = { uri = path_to_uri(win.file.path) },
-      position = { line = ctx.line - 1, character = #ctx.before },
+      position = { line = ctx.line - 1, character = character },
       context = trigger and { triggerKind = 2, triggerCharacter = trigger } or { triggerKind = 1 },
     }
     call(ls, "textDocument/completion", params, win, function(result)
@@ -365,7 +371,7 @@ local function request_lsp(win, ctx, trigger, done)
   end
 end
 
-local function open(win, ctx, trigger, manual, done)
+local function open(win, ctx, trigger, manual, done, at_start)
   serial = serial + 1
   S = { id = serial, win = win, line = ctx.line, start = ctx.start, lsp = {}, docs = M.docs, trigger = trigger, manual = manual }
   if ctx.dir then
@@ -375,7 +381,7 @@ local function open(win, ctx, trigger, manual, done)
   end
   refilter(ctx)
   if not ctx.dir and M.sources.lsp then
-    request_lsp(win, ctx, trigger, done)
+    request_lsp(win, ctx, trigger, done, at_start)
   elseif done then
     done()
   end
@@ -566,65 +572,57 @@ local function fzf_color(style, attr)
   return ANSI[value] and tostring(ANSI[value]) or nil
 end
 
-local function ansi_fore(style, bold)
+local function ansi_fore(style)
   if not style then
-    return bold and "\27[1m" or nil
+    return nil
   end
   local r, g, b = style:match("fore:#(%x%x)(%x%x)(%x%x)")
-  local prefix = bold and "1;" or ""
   if r then
-    return ("\27[%s38;2;%d;%d;%dm"):format(prefix, tonumber(r, 16), tonumber(g, 16), tonumber(b, 16))
+    return ("\27[38;2;%d;%d;%dm"):format(tonumber(r, 16), tonumber(g, 16), tonumber(b, 16))
   end
   local color = ANSI[style:match("fore:([^,]+)")]
-  if color then
-    return ("\27[%s%dm"):format(prefix, 30 + color)
-  end
-  return bold and "\27[1m" or nil
-end
-
-local function ansi_label(label, positions, match_ansi)
-  if not match_ansi or not positions or #positions == 0 then
-    return label
-  end
-  local lit = {}
-  for _, b in ipairs(positions) do
-    lit[b] = true
-  end
-  local out, byte, on = {}, 1, false
-  for char in label:gmatch(utf8.charpattern) do
-    local want = lit[byte] == true
-    if want ~= on then
-      out[#out + 1] = want and match_ansi or "\27[0m"
-      on = want
-    end
-    out[#out + 1] = char
-    byte = byte + #char
-  end
-  if on then
-    out[#out + 1] = "\27[0m"
-  end
-  return table.concat(out)
+  return color and ("\27[%dm"):format(30 + color) or nil
 end
 
 local has_fzf
+
+local function use_fzf()
+  if has_fzf == nil then
+    local ok = os.execute("command -v fzf >/dev/null 2>&1")
+    has_fzf = ok == true or ok == 0
+  end
+  return has_fzf
+end
+
+local function fzf_items(session)
+  local all = {}
+  for i, item in ipairs(session.all or {}) do
+    all[i] = item
+  end
+  table.sort(all, function(a, b)
+    if a.rank ~= b.rank then
+      return a.rank < b.rank
+    end
+    return a.sort < b.sort
+  end)
+  return dedupe(all)
+end
 
 local function pick_menu(win, ctx)
   if vis.win ~= win or not editing(win) or win.selection.pos ~= ctx.pos or text_before(win.file, ctx.pos) ~= ctx.before then
     return close()
   end
   local session = S
-  if #session.shown == 0 then
+  local fzf = use_fzf()
+  local items = fzf and fzf_items(session) or session.shown
+  if #items == 0 then
     close()
     return vis:info("vis-cmp: no matches")
   end
-  if has_fzf == nil then
-    local ok = os.execute("command -v fzf >/dev/null 2>&1")
-    has_fzf = ok == true or ok == 0
-  end
   local max_rows = math.max(1, math.floor(M.max_items))
   local cmd = ("vis-menu -b -l %d"):format(max_rows)
-  local p = has_fzf and palette()
-  local label_w, match_ansi = 0, nil
+  local p = fzf and palette()
+  local label_w = 0
   if p then
     local colors = {}
     local fg = fzf_color(p.text, "fore")
@@ -650,32 +648,33 @@ local function pick_menu(win, ctx)
       colors[#colors + 1] = "hl:-1:regular"
       colors[#colors + 1] = "hl+:-1:regular"
     end
-    cmd = ("FZF_DEFAULT_OPTS= FZF_DEFAULT_OPTS_FILE= fzf --ansi --no-sort --layout=reverse --info=hidden"
-      .. " --height=%d --delimiter='\\t' --tabstop=1 --with-nth=2.. --nth=1")
+    cmd = ("FZF_DEFAULT_OPTS= FZF_DEFAULT_OPTS_FILE= fzf --ansi --layout=reverse --info=hidden"
+      .. " --height=%d --tiebreak=begin,index --delimiter='\\t' --tabstop=1 --with-nth=2.. --nth=1")
       :format(max_rows + 2)
+    if ctx.word ~= "" then
+      cmd = cmd .. " --query=" .. quote(ctx.word)
+    end
     if #colors > 0 then
       cmd = cmd .. " --color=" .. table.concat(colors, ",")
     end
-    match_ansi = M.match and ansi_fore(p.match, true) or nil
     if M.kinds then
-      for _, item in ipairs(session.shown) do
-        label_w = math.min(40, math.max(label_w, len(label_of(item):gsub("%c", " "))))
+      for _, item in ipairs(items) do
+        label_w = math.min(32, math.max(label_w, len(label_of(item):gsub("%c", " "))))
       end
     end
   end
   local rows = {}
-  for i, item in ipairs(session.shown) do
+  for i, item in ipairs(items) do
     local label = label_of(item):gsub("%c", " ")
     if p then
-      local display = ansi_label(label, M.match and item.positions, match_ansi)
       if M.kinds then
         local kind = KINDS[item.kind] or "Text"
         local pad = string.rep(" ", math.max(1, label_w - len(label) + 1))
         local kind_ansi = ansi_fore(p.kind[kind])
         local kind_text = kind_ansi and (kind_ansi .. kind .. "\27[0m") or kind
-        rows[i] = ("%d\t%s\t%s%s"):format(i, display, pad, kind_text)
+        rows[i] = ("%d\t%s\t%s%s"):format(i, label, pad, kind_text)
       else
-        rows[i] = ("%d\t%s"):format(i, display)
+        rows[i] = ("%d\t%s"):format(i, label)
       end
     else
       rows[i] = ("%d. %s"):format(i, label)
@@ -686,7 +685,7 @@ local function pick_menu(win, ctx)
     return
   end
   local index = status == 0 and out and tonumber(out:match("^(%d+)[\t.]"))
-  local item = index and session.shown[index]
+  local item = index and items[index]
   if item then
     accept(item)
   else
@@ -703,7 +702,7 @@ vis:map(vis.modes.INSERT, "<C- >", function()
     if editing(win) then
       local ctx = context(win)
       last = ctx
-      open(win, ctx, nil, true, function() pick_menu(win, ctx) end)
+      open(win, ctx, nil, true, function() pick_menu(win, ctx) end, use_fzf())
     end
   elseif S and S.win == win and #S.shown > 0 then
     S.docs = not S.docs
