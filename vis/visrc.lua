@@ -44,7 +44,7 @@ plug.init({
 }, true)
 
 local gitsigns = plug.plugins.gitsigns
-gitsigns.display = "sign" -- "number", "bar", "background" or "sign"
+gitsigns.display = "inline" -- "number", "bar", "background", "sign" or "inline"
 gitsigns.opacity = 0.1 -- 0 = invisible, 1 = solid like before
 
 local guides = plug.plugins.guides
