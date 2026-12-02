@@ -2,7 +2,7 @@
 -- variable is created, a function's whole source, with the comment above it and its file
 -- and line, highlighted like the buffer. K again, <Escape> or moving the cursor closes
 -- it. The language server finds the definition (through vis-lspc); the popup draws with
--- win:text_pos, from vis-gitsigns' patch: stock vis gets no popup
+-- win:text_pos, from vis-gitsigns' patch. Stock vis opens a preview split.
 local source_dir = debug.getinfo(1, "S").source:sub(2):match("(.*/)") or "./"
 local extent = dofile(source_dir .. "extent.lua")
 local ui = vis.ui
@@ -200,7 +200,46 @@ local P -- the open popup: win, pos (the cursor when it opened), rows once the a
 local serial = 0
 
 local function close()
+  local preview = P and P.preview
   P = nil
+  if preview and not preview:close(true) and vis.win == preview then
+    -- The source was closed and the preview is the only window left.
+    vis:command("q!")
+  end
+end
+
+local function current()
+  local win = P and P.win
+  return win and vis.win == win and vis.mode == vis.modes.NORMAL and win.selection.pos == P.pos
+end
+
+local function present(popup)
+  if not current() then
+    return close()
+  end
+  local win = P.win
+  P.popup = popup
+  if not win.text_pos then
+    local text = popup.hover and table.concat(popup.lines, "\n")
+      or popup.title .. "\n\n" .. table.concat(popup.code, "\n")
+    if popup.more and popup.more > 0 then
+      text = text .. "\n… " .. popup.more .. " more lines"
+    end
+    if vis:command("open") and vis.win ~= win then
+      local preview = vis.win
+      P.preview = preview
+      preview.file:insert(0, text .. "\n")
+      preview.file.modified = false
+      if not popup.hover and popup.syntax then
+        preview:set_syntax(popup.syntax)
+      end
+      preview.selection.pos = 0
+      vis.win = win
+    else
+      close()
+    end
+  end
+  vis:redraw()
 end
 
 -- A path as the title shows it: from the working folder or ~, else its last two parts
@@ -250,7 +289,7 @@ local function hover(win, ls, params, id)
   hook(ls)
   ls:call_method("textDocument/hover", params, win, {
     vis_peek = function(result)
-      if not P or P.id ~= id then
+      if not P or P.id ~= id or not current() then
         return
       end
       local text = extent.hover_text(type(result) == "table" and result.contents)
@@ -261,7 +300,7 @@ local function hover(win, ls, params, id)
         vis:info("vis-peek: no definition or hover here")
       else
         local tabwidth = math.max(1, win.options.tabwidth or 8)
-        P.popup = { hover = true, lines = lines, code = code, syntax = win.syntax, tabwidth = tabwidth }
+        return present({ hover = true, lines = lines, code = code, syntax = win.syntax, tabwidth = tabwidth })
       end
       vis:redraw()
     end,
@@ -272,9 +311,6 @@ local function peek()
   local win = vis.win
   if P and P.win == win then
     close()
-    return
-  end
-  if not win.text_pos then
     return
   end
   local ls, hover_ls = server(win.file, "definitionProvider"), server(win.file, "hoverProvider")
@@ -297,7 +333,7 @@ local function peek()
   hook(ls)
   ls:call_method("textDocument/definition", params, win, {
     vis_peek = function(result)
-      if not P or P.id ~= id then
+      if not P or P.id ~= id or not current() then
         return
       end
       local path, line, last = extent.location(result)
@@ -305,8 +341,7 @@ local function peek()
       if not popup then -- no definition: the hover docs, if the server has some
         return hover(win, hover_ls, params, id)
       end
-      P.popup = popup
-      vis:redraw()
+      present(popup)
     end,
   })
 end
@@ -434,10 +469,12 @@ local function draw(win)
 end
 
 vis.events.subscribe(vis.events.UI_DRAW, function()
-  if P then
-    local win = P.win
-    if vis.win ~= win or vis.mode ~= vis.modes.NORMAL or win.selection.pos ~= P.pos then
-      close()
+  if P and not current() then
+    local had_preview = P.preview ~= nil
+    close()
+    if had_preview then
+      -- UI_DRAW runs after Vis has already drawn the split into this frame.
+      return vis:redraw()
     end
   end
   sync_keys()
@@ -447,8 +484,15 @@ vis.events.subscribe(vis.events.UI_DRAW, function()
 end)
 
 vis.events.subscribe(vis.events.WIN_CLOSE, function(win)
-  if P and P.win == win then
-    close()
+  if P and P.preview == win then
+    P = nil
+  elseif P and P.win == win then
+    if P.preview then
+      -- Let Vis finish closing this window before closing the preview.
+      P.win = nil
+    else
+      P = nil
+    end
   end
   if keyed == win then
     keyed = nil

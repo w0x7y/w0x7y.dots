@@ -3,7 +3,7 @@
 -- draws them under the cursor, each kind in its theme color and the matched letters lit.
 -- <Tab>/<S-Tab> pick, <Enter> accepts what you picked, <C-y> accepts the first, <C-e>
 -- closes, <C-space> opens it or shows the picked item's docs. It draws with win:text_pos,
--- from vis-gitsigns' patch: stock vis gets no menu
+-- from vis-gitsigns' patch. On stock vis, <C-space> opens vis-menu.
 local source_dir = debug.getinfo(1, "S").source:sub(2):match("(.*/)") or "./"
 local fuzzy = dofile(source_dir .. "fuzzy.lua")
 local ui = vis.ui
@@ -320,9 +320,11 @@ end
 
 local resolve
 
-local function request_lsp(win, ctx, trigger)
+local function request_lsp(win, ctx, trigger, done)
   local id = S.id
-  for _, ls in ipairs(servers(win.file)) do
+  local list = servers(win.file)
+  local pending = #list
+  for _, ls in ipairs(list) do
     ls:send_did_change(win.file)
     local params = {
       textDocument = { uri = path_to_uri(win.file.path) },
@@ -348,23 +350,35 @@ local function request_lsp(win, ctx, trigger)
           break
         end
       end
-      vis:redraw()
+      pending = pending - 1
+      if done then
+        if pending == 0 then
+          done()
+        end
+      else
+        vis:redraw()
+      end
     end)
+  end
+  if done and #list == 0 then
+    done()
   end
 end
 
-local function open(win, ctx, trigger, manual)
+local function open(win, ctx, trigger, manual, done)
   serial = serial + 1
   S = { id = serial, win = win, line = ctx.line, start = ctx.start, lsp = {}, docs = M.docs, trigger = trigger, manual = manual }
   if ctx.dir then
     S.base = path_items(win, ctx.dir)
   else
     S.base = M.sources.buffer and buffer_items(win) or {}
-    if M.sources.lsp then
-      request_lsp(win, ctx, trigger)
-    end
   end
   refilter(ctx)
+  if not ctx.dir and M.sources.lsp then
+    request_lsp(win, ctx, trigger, done)
+  elseif done then
+    done()
+  end
 end
 
 -- Asks the server for a picked item's docs, once, when the docs panel shows
@@ -507,22 +521,6 @@ local function sync_keys()
   end
 end
 
-vis:map(vis.modes.INSERT, "<C- >", function()
-  local win = vis.win
-  if not win.text_pos then
-    return
-  end
-  if S and S.win == win and #S.shown > 0 then
-    S.docs = not S.docs
-    resolve(S.shown[S.pick or 1])
-  else
-    last = context(win)
-    open(win, last, nil, true)
-  end
-end, "vis-cmp: open the completion menu, or toggle its docs")
-
--- Typing -------------------------------------------------------------------------
-
 local function editing(win)
   if vis.mode ~= vis.modes.INSERT or #win.selections ~= 1 then
     return false
@@ -534,6 +532,75 @@ local function editing(win)
   end
   return false
 end
+
+local function run_picker(rows)
+  -- Vis 0.9's pipe takes a command and its input must come from a file.
+  local ok, path = pcall(os.tmpname)
+  if not ok then
+    return nil, nil, path
+  end
+  local file, err = io.open(path, "w")
+  local status, out
+  if file then
+    local written, write_error = file:write(table.concat(rows, "\n"), "\n")
+    local closed, close_error = file:close()
+    err = write_error or close_error
+    if written and closed then
+      local cmd = ("vis-menu -b -l %d"):format(math.max(1, math.floor(M.max_items)))
+      status, out, err = vis:pipe(cmd .. " < " .. quote(path), false)
+    end
+  end
+  os.remove(path)
+  return status, out, err
+end
+
+local function pick_menu(win, ctx)
+  if vis.win ~= win or not editing(win) or win.selection.pos ~= ctx.pos or text_before(win.file, ctx.pos) ~= ctx.before then
+    return close()
+  end
+  local session = S
+  if #session.shown == 0 then
+    close()
+    return vis:info("vis-cmp: no matches")
+  end
+  local rows = {}
+  for i, item in ipairs(session.shown) do
+    rows[i] = ("%d. %s"):format(i, label_of(item):gsub("%c", " "))
+  end
+  local status, out, err = run_picker(rows)
+  if S ~= session then
+    return
+  end
+  local index = status == 0 and out and tonumber(out:match("^(%d+)%."))
+  local item = index and session.shown[index]
+  if item then
+    accept(item)
+  else
+    close()
+    if err and err ~= "" then
+      vis:info(err)
+    end
+  end
+end
+
+vis:map(vis.modes.INSERT, "<C- >", function()
+  local win = vis.win
+  if not win.text_pos then
+    if editing(win) then
+      local ctx = context(win)
+      last = ctx
+      open(win, ctx, nil, true, function() pick_menu(win, ctx) end)
+    end
+  elseif S and S.win == win and #S.shown > 0 then
+    S.docs = not S.docs
+    resolve(S.shown[S.pick or 1])
+  else
+    last = context(win)
+    open(win, last, nil, true)
+  end
+end, "vis-cmp: open the completion menu, or toggle its docs")
+
+-- Typing -------------------------------------------------------------------------
 
 -- Opens, narrows or closes the menu after what changed since the last draw
 local function update(win)
@@ -768,7 +835,12 @@ end
 
 -- First, so plugins that take a key (vis-autoclose's brackets) don't hide it from us
 vis.events.subscribe(vis.events.INPUT, function(key)
-  input = input .. key
+  local win = vis.win
+  if win and win.text_pos then
+    input = input .. key
+  elseif S then
+    close()
+  end
 end, 1)
 
 -- After the other plugins' UI_DRAW handlers, so the menu goes on top of their text
