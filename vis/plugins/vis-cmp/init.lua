@@ -3,7 +3,7 @@
 -- draws them under the cursor, each kind in its theme color and the matched letters lit.
 -- <Tab>/<S-Tab> pick, <Enter> accepts what you picked, <C-y> accepts the first, <C-e>
 -- closes, <C-space> opens it or shows the picked item's docs. It draws with win:text_pos,
--- from vis-gitsigns' patch. On stock vis, <C-space> opens vis-menu.
+-- from vis-gitsigns' patch. On stock vis, <C-space> opens fzf or vis-menu.
 local source_dir = debug.getinfo(1, "S").source:sub(2):match("(.*/)") or "./"
 local fuzzy = dofile(source_dir .. "fuzzy.lua")
 local ui = vis.ui
@@ -533,7 +533,7 @@ local function editing(win)
   return false
 end
 
-local function run_picker(rows)
+local function run_picker(rows, cmd)
   -- Vis 0.9's pipe takes a command and its input must come from a file.
   local ok, path = pcall(os.tmpname)
   if not ok then
@@ -546,13 +546,67 @@ local function run_picker(rows)
     local closed, close_error = file:close()
     err = write_error or close_error
     if written and closed then
-      local cmd = ("vis-menu -b -l %d"):format(math.max(1, math.floor(M.max_items)))
       status, out, err = vis:pipe(cmd .. " < " .. quote(path), false)
     end
   end
   os.remove(path)
   return status, out, err
 end
+
+local ANSI = { black = 0, red = 1, green = 2, yellow = 3, blue = 4, magenta = 5, cyan = 6, white = 7 }
+
+local function fzf_color(style, attr)
+  local value = style and style:match(attr .. ":([^,]+)")
+  if not value then
+    return nil
+  end
+  if value:match("^#%x%x%x%x%x%x$") then
+    return value
+  end
+  return ANSI[value] and tostring(ANSI[value]) or nil
+end
+
+local function ansi_fore(style, bold)
+  if not style then
+    return bold and "\27[1m" or nil
+  end
+  local r, g, b = style:match("fore:#(%x%x)(%x%x)(%x%x)")
+  local prefix = bold and "1;" or ""
+  if r then
+    return ("\27[%s38;2;%d;%d;%dm"):format(prefix, tonumber(r, 16), tonumber(g, 16), tonumber(b, 16))
+  end
+  local color = ANSI[style:match("fore:([^,]+)")]
+  if color then
+    return ("\27[%s%dm"):format(prefix, 30 + color)
+  end
+  return bold and "\27[1m" or nil
+end
+
+local function ansi_label(label, positions, match_ansi)
+  if not match_ansi or not positions or #positions == 0 then
+    return label
+  end
+  local lit = {}
+  for _, b in ipairs(positions) do
+    lit[b] = true
+  end
+  local out, byte, on = {}, 1, false
+  for char in label:gmatch(utf8.charpattern) do
+    local want = lit[byte] == true
+    if want ~= on then
+      out[#out + 1] = want and match_ansi or "\27[0m"
+      on = want
+    end
+    out[#out + 1] = char
+    byte = byte + #char
+  end
+  if on then
+    out[#out + 1] = "\27[0m"
+  end
+  return table.concat(out)
+end
+
+local has_fzf
 
 local function pick_menu(win, ctx)
   if vis.win ~= win or not editing(win) or win.selection.pos ~= ctx.pos or text_before(win.file, ctx.pos) ~= ctx.before then
@@ -563,15 +617,75 @@ local function pick_menu(win, ctx)
     close()
     return vis:info("vis-cmp: no matches")
   end
+  if has_fzf == nil then
+    local ok = os.execute("command -v fzf >/dev/null 2>&1")
+    has_fzf = ok == true or ok == 0
+  end
+  local max_rows = math.max(1, math.floor(M.max_items))
+  local cmd = ("vis-menu -b -l %d"):format(max_rows)
+  local p = has_fzf and palette()
+  local label_w, match_ansi = 0, nil
+  if p then
+    local colors = {}
+    local fg = fzf_color(p.text, "fore")
+    local sel = fzf_color(p.selected, "back")
+    local menu = fzf_color(p.menu, "back")
+    local hl = M.match and fzf_color(p.match, "fore")
+    if fg then
+      colors[#colors + 1] = "fg:" .. fg
+      colors[#colors + 1] = "fg+:" .. fg .. ":bold"
+    end
+    if sel then
+      colors[#colors + 1] = "bg+:" .. sel
+    end
+    if menu then
+      colors[#colors + 1] = "gutter:" .. menu
+    end
+    if M.match and hl then
+      colors[#colors + 1] = "hl:" .. hl .. ":bold"
+      colors[#colors + 1] = "hl+:" .. hl .. ":bold"
+      colors[#colors + 1] = "pointer:" .. hl
+      colors[#colors + 1] = "prompt:" .. hl
+    elseif not M.match then
+      colors[#colors + 1] = "hl:-1:regular"
+      colors[#colors + 1] = "hl+:-1:regular"
+    end
+    cmd = ("FZF_DEFAULT_OPTS= FZF_DEFAULT_OPTS_FILE= fzf --ansi --no-sort --layout=reverse --info=hidden"
+      .. " --height=%d --delimiter='\\t' --tabstop=1 --with-nth=2.. --nth=1")
+      :format(max_rows + 2)
+    if #colors > 0 then
+      cmd = cmd .. " --color=" .. table.concat(colors, ",")
+    end
+    match_ansi = M.match and ansi_fore(p.match, true) or nil
+    if M.kinds then
+      for _, item in ipairs(session.shown) do
+        label_w = math.min(40, math.max(label_w, len(label_of(item):gsub("%c", " "))))
+      end
+    end
+  end
   local rows = {}
   for i, item in ipairs(session.shown) do
-    rows[i] = ("%d. %s"):format(i, label_of(item):gsub("%c", " "))
+    local label = label_of(item):gsub("%c", " ")
+    if p then
+      local display = ansi_label(label, M.match and item.positions, match_ansi)
+      if M.kinds then
+        local kind = KINDS[item.kind] or "Text"
+        local pad = string.rep(" ", math.max(1, label_w - len(label) + 1))
+        local kind_ansi = ansi_fore(p.kind[kind])
+        local kind_text = kind_ansi and (kind_ansi .. kind .. "\27[0m") or kind
+        rows[i] = ("%d\t%s\t%s%s"):format(i, display, pad, kind_text)
+      else
+        rows[i] = ("%d\t%s"):format(i, display)
+      end
+    else
+      rows[i] = ("%d. %s"):format(i, label)
+    end
   end
-  local status, out, err = run_picker(rows)
+  local status, out, err = run_picker(rows, cmd)
   if S ~= session then
     return
   end
-  local index = status == 0 and out and tonumber(out:match("^(%d+)%."))
+  local index = status == 0 and out and tonumber(out:match("^(%d+)[\t.]"))
   local item = index and session.shown[index]
   if item then
     accept(item)

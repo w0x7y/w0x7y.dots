@@ -107,6 +107,31 @@ end
 
 -- Source -------------------------------------------------------------------------
 
+local function detect_syntax(path, first_line)
+  local name = path:match("[^/]+$") or path
+  local lexers = vis.lexers
+  local filetypes = vis.ftdetect and vis.ftdetect.filetypes or {}
+  local syntax
+  if lexers and lexers.detect then
+    syntax = lexers.detect(name, first_line or "") or lexers.detect(name:lower(), "")
+  end
+  if not syntax then
+    for lang, ft in pairs(filetypes) do
+      if type(ft) == "table" then
+        for _, patterns in ipairs({ ft.name or {}, ft.ext or {} }) do
+          for _, pattern in ipairs(patterns) do
+            if name:find(pattern) or path:find(pattern) then
+              return ft.lexer or ft.alt_name or lang
+            end
+          end
+        end
+      end
+    end
+  end
+  local ft = syntax and rawget(filetypes, syntax)
+  return ft and (ft.lexer or ft.alt_name) or syntax
+end
+
 -- A file's lines: the open buffer's, unsaved edits and all, else the file on disk
 local function reader(path)
   for win in vis:windows() do
@@ -114,7 +139,7 @@ local function reader(path)
       local lines = win.file.lines
       return function(i)
         return i >= 1 and i <= #lines and lines[i] or nil
-      end, win.syntax, true
+      end, win.syntax or detect_syntax(path, lines[1]), true
     end
   end
   local lines, f = {}, io.open(path)
@@ -124,17 +149,9 @@ local function reader(path)
     end
     f:close()
   end
-  local syntax
-  for name, ft in pairs(vis.ftdetect and vis.ftdetect.filetypes or {}) do
-    for _, pattern in ipairs(type(ft) == "table" and ft.ext or {}) do
-      if not syntax and path:match(pattern) then
-        syntax = name
-      end
-    end
-  end
   return function(i)
     return lines[i]
-  end, syntax
+  end, detect_syntax(path, lines[1])
 end
 
 -- Lines of code as { text, style } runs per line, colored like the buffer: tree-sitter
