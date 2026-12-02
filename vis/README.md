@@ -67,7 +67,7 @@ menus open on the bottom line, `esc esc` or `<C-c>` closes them\
 ~ smart indent while typing ([vis-smartindent](https://github.com/w0x7y/vis-smartindent)): `<Enter>` adds a level after a line ending in an open bracket, `do`, `then`, `else` or (python, yaml) `:`, and splits `{|}` over three lines. a closing bracket, `end`, `else`, `fi` or `done` dedents its line to the block's opener\
 ~ format on save through [vis-format](https://github.com/milhnl/vis-format) with stylua, clang-format, ruff, rustfmt, csharpier, prettier, zig fmt and revo fmt, all at 2 spaces, and goimports (or gofmt) for Go, which indents with tabs\
 ~ diagnostics underline the problem in its color: red error, yellow warning, blue info, cyan hint, and each line's worst problem follows the line as a pill tinted in that color. both show in normal mode only, like the blame\
-~ indent guides ([vis-indent-guides](https://github.com/w0x7y/vis-indent-guides)): a `│` at each indent level, in rime's whitespace color\
+~ indent guides ([vis-indent-guides](https://github.com/w0x7y/vis-indent-guides)): a `│` at each indent level in rime's whitespace color (or shaded cells on stock vis, faded into the editor background with `guides.opacity` and optional `guides.background`)\
 ~ git signs against the index, updated as you type: added lines are green, changed lines blue, and the line above removed lines red. shown on the `number`, as a `bar` in the gap before the text, as the `background` behind the number, or as a `sign`: a colored cell and a cell of the theme's `bg_alt` before the number, like gitsigns.nvim on a shaded sign column (removed lines get an underline instead, like its `▁`). a vis built with [vis-gitsigns' `text_pos.patch`](https://github.com/w0x7y/vis-gitsigns/blob/main/patches/text_pos.patch) draws its `┃` and `▁` instead of the solid cell and the underline, and shows the cursor line's last commit after it (`author, 5 days ago - summary`), like gitsigns.nvim's blame. picked in `visrc.lua` or with `:set gitsigns`: this config uses the `sign`, which widens the number column by two cells through `numberwidth`. the bar and background are the color faded into the theme's background by `opacity`, from 0 to 1: 0.1 here, set in `visrc.lua`, and 0.35 if unset. the index is read on open and save, so a `git add` from a shell shows after the next save\
 ~ vis-lspc, vis-modal, vis-autoclose, vis-colorizer, vis-format and vis-fzf-open, copied into `plugins/`, their fixes marked `Local patch`. [vis-ts-highlight](https://github.com/w0x7y/vis-ts-highlight), [vis-semantic-tokens](https://github.com/w0x7y/vis-semantic-tokens), [vis-gitsigns](https://github.com/w0x7y/vis-gitsigns), [vis-cursorshape](https://github.com/w0x7y/vis-cursorshape), [vis-diredit](https://github.com/w0x7y/vis-diredit), [vis-smartindent](https://github.com/w0x7y/vis-smartindent), [vis-indent-guides](https://github.com/w0x7y/vis-indent-guides), [vis-cmp](https://github.com/w0x7y/vis-cmp) and [vis-peek](https://github.com/w0x7y/vis-peek) are our own (all collected in [vis-plugins-w0x7y](https://github.com/w0x7y/vis-plugins-w0x7y)) and work standalone on any vis config
 
@@ -98,16 +98,5 @@ lexers/revo.lua         revo highlighting
 plugins/                vis-ts-highlight, vis-semantic-tokens, vis-lspc, vis-modal,
                         vis-autoclose, vis-colorizer, vis-format, vis-fzf-open,
                         vis-cmp, vis-peek, style-compat.lua
-tests/                  live editor regression tests
 screenshots/            the pictures in this README
 ```
-
-### tests
-
-the tests need the patched vis build above, python 3, lua-language-server and stylua. from the dotfiles repo, run
-
-```sh
-python3 vis/tests/test_config.py "${XDG_CONFIG_HOME:-$HOME/.config}/vis" --managed
-```
-
-the test starts vis in a temporary terminal with its own state and plugin cache. it checks startup, the theme, git signs and blame, a real lua diagnostic, editing keys, format on save and the directory buffer. pass an older config directory and omit `--managed` to check the same behavior before the migration.
