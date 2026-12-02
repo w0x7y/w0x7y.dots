@@ -78,6 +78,7 @@ local function check_config()
   report("ok plugins and native Tree-sitter module")
 
   assert(package.loaded["themes/rime-glacier"], "desktop theme was not applied")
+  eq(vis.ui.layout, vis.ui.layouts.VERTICAL)
   eq(vis.options.ignorecase, true)
   eq(vis.options.shell, "/bin/sh")
   eq(vis.win.options.tabwidth, 2)

@@ -3,6 +3,7 @@ require("vis")
 -- Options
 
 vis.events.subscribe(vis.events.INIT, function()
+  vis.ui.layout = vis.ui.layouts.VERTICAL
   -- the desktop's theme script writes the rime variant: rime, rime-frost, rime-glacier, ...
   local f = io.open(os.getenv("HOME") .. "/.local/state/rime/variant")
   local variant = f and f:read("l") or ""
@@ -44,6 +45,27 @@ plug.init({
 local gitsigns = plug.plugins.gitsigns
 gitsigns.display = "sign" -- "number", "bar", "background" or "sign"
 gitsigns.opacity = 0.1 -- 0 = invisible, 1 = solid like before
+
+-- A filled guide cell needs less contrast than a thin glyph.
+vis.events.subscribe(vis.events.START, function()
+  if vis.win.text_pos then
+    return
+  end
+  local guides = package.loaded["plugins/vis-indent-guides"]
+  local base = gitsigns.base
+  local guide = guides and guides.style:match("fore:(#%x%x%x%x%x%x)")
+  if not guide or not base or not base:match("^#%x%x%x%x%x%x$") then
+    return
+  end
+  local shade = "#"
+  for i = 2, 6, 2 do
+    local bg = tonumber(base:sub(i, i + 1), 16)
+    local fg = tonumber(guide:sub(i, i + 1), 16)
+    shade = shade .. ("%02x"):format(math.floor(bg + (fg - bg) * 0.35 + 0.5))
+  end
+  guides.style = "back:" .. shade
+end)
+
 -- The cursor line's last commit after its end, on unless <leader>tb turned it off
 local blame_state = (os.getenv("XDG_STATE_HOME") or os.getenv("HOME") .. "/.local/state") .. "/vis/blame"
 do

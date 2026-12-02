@@ -10,7 +10,7 @@ a removed line (red), a changed line (blue) and three new lines (green) since th
 
 needs vis `0.9` or a later git build, `git`, `fd`, `fzf`, a C compiler, `libtree-sitter` and the Lua headers matching your vis build. the cursor shapes need a build after `0.9`. the thin git sign glyphs, inline blame and diagnostics, and the completion and definition popups use `win:text_pos`. on arch, build it from [vis-plugins-w0x7y's PKGBUILD](https://github.com/w0x7y/vis-plugins-w0x7y/blob/main/pkgbuild/PKGBUILD) (`makepkg -si`), which replaces `vis`. on gentoo, emerge `app-editors/vis::w0x7y` from [its overlay](https://github.com/w0x7y/vis-plugins-w0x7y/tree/main/gentoo). both also build in vis-cursorshape's patch, which keeps the cursor from flickering through the line numbers while vis draws
 
-on stock vis, indent guides shade a cell, `<C-space>` opens the completion picker in `vis-menu`, and `K` opens a definition or hover preview in a split.
+windows open side by side by default. on stock vis, indent guides shade a cell with a muted rime color, `<C-space>` opens the completion picker in `vis-menu`, and `K` opens a definition or hover preview using the current window layout.
 
 ```sh
 git clone https://github.com/w0x7y/w0x7y.dots
