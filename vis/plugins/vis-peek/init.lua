@@ -217,17 +217,20 @@ local function present(popup)
   if not current() then
     return close()
   end
-  local win = P.win
-  P.popup = popup
+  local session = P
+  local win = session.win
+  session.popup = popup
   if not win.text_pos then
     local text = popup.hover and table.concat(popup.lines, "\n")
       or popup.title .. "\n\n" .. table.concat(popup.code, "\n")
     if popup.more and popup.more > 0 then
       text = text .. "\n… " .. popup.more .. " more lines"
     end
+    -- WIN_OPEN handlers can redraw while the split temporarily has focus.
+    session.opening = true
     if vis:command("open") and vis.win ~= win then
       local preview = vis.win
-      P.preview = preview
+      session.preview = preview
       preview.file:insert(0, text .. "\n")
       preview.file.modified = false
       if not popup.hover and popup.syntax then
@@ -238,6 +241,7 @@ local function present(popup)
     else
       close()
     end
+    session.opening = nil
   end
   vis:redraw()
 end
@@ -469,6 +473,9 @@ local function draw(win)
 end
 
 vis.events.subscribe(vis.events.UI_DRAW, function()
+  if P and P.opening then
+    return
+  end
   if P and not current() then
     local had_preview = P.preview ~= nil
     close()
