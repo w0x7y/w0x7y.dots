@@ -40,6 +40,7 @@ plug.init({
   { "w0x7y/vis-cursorshape" },
   { "w0x7y/vis-smartindent" },
   { "w0x7y/vis-diredit", alias = "diredit" },
+  { "w0x7y/vis-statusbar", alias = "statusbar" },
 }, true)
 
 local gitsigns = plug.plugins.gitsigns
@@ -48,6 +49,9 @@ gitsigns.opacity = 0.1 -- 0 = invisible, 1 = solid like before
 
 local guides = plug.plugins.guides
 guides.opacity = 0.35 -- stock vis: 0 = invisible, 1 = solid; set guides.background for a custom color
+
+local statusbar = plug.plugins.statusbar
+statusbar.mode = "hide" -- "hide", "blank" (no height shift), or "style" (uses .inactive / .active)
 
 -- The cursor line's last commit after its end, on unless <leader>tb turned it off
 local blame_state = (os.getenv("XDG_STATE_HOME") or os.getenv("HOME") .. "/.local/state") .. "/vis/blame"
