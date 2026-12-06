@@ -40,15 +40,11 @@ return {
           -- csharpier only reads indent size from a config file
           csharpier = { append_args = { "--config-path", vim.fn.stdpath("config") .. "/csharpier.json" } },
         },
-
-        -- Format automatically on save
-        format_on_save = format_opts,
       })
 
-      -- Manual format: <leader>jf
-      vim.keymap.set({ "n", "v" }, "<leader>jf", function()
+      vim.keymap.set("n", "=", function()
         conform.format(format_opts)
-      end, { desc = "Format file or range" })
+      end, { desc = "Format the current file" })
     end,
   },
 }

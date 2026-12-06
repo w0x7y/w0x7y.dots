@@ -1,0 +1,8 @@
+[
+  {
+    "context": "Editor",
+    "unbind": {
+      "ctrl-shift-i": "editor::Format"
+    }
+  }
+]

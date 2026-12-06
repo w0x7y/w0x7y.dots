@@ -1,0 +1,22 @@
+[
+  {
+    "key": "ctrl+shift+i",
+    "command": "-editor.action.formatDocument"
+  },
+  {
+    "key": "ctrl+shift+i",
+    "command": "-editor.action.formatDocument.none"
+  },
+  {
+    "key": "ctrl+k ctrl+f",
+    "command": "-editor.action.formatSelection"
+  },
+  {
+    "key": "ctrl+shift+i",
+    "command": "-notebook.format"
+  },
+  {
+    "key": "ctrl+shift+i",
+    "command": "-notebook.formatCell"
+  }
+]

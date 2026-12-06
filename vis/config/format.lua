@@ -1,4 +1,4 @@
--- Format on save with vis-format, all at 2 spaces. Only the languages below: vis-format's
+-- Format files with = in normal mode, all at 2 spaces. Only the languages below: vis-format's
 -- own defaults (fmt on text files, shfmt, commit messages) stay off
 
 local format = require("plugins/vis-format")
@@ -57,4 +57,5 @@ end
 for name, formatter in pairs(formatters) do
   format.formatters[name] = formatter
 end
-format.options.on_save = true
+format.options.on_save = false
+vis:map(vis.modes.NORMAL, "=", format.apply, "Format the current file")

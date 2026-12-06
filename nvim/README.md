@@ -42,7 +42,7 @@ mason then installs the language servers
 | a python venv in `~/.local/share/better-sql-venv`                    | better-sql.nvim                                   |
 | kitty, wezterm or ghostty                                            | showing images                                    |
 | `magick`                                                             | images that aren't png                            |
-| `stylua`, `ruff`, `prettier`, `clang-format`, `rustfmt`, `csharpier`, `goimports`, `gofumpt`| formatting on save                                |
+| `stylua`, `ruff`, `prettier`, `clang-format`, `rustfmt`, `csharpier`, `goimports`, `gofumpt`| manual formatting                                 |
 
 on arch: `pacman -S stylua ruff prettier clang gofumpt go-tools`, `rustfmt` comes with rust, and `dotnet tool install -g csharpier` with `~/.dotnet/tools` on your `PATH`
 
@@ -60,7 +60,7 @@ leader is `<space>`
 | `<leader>fk` | list every keymap                        |
 | `<leader>fd` | every diagnostic, in the quickfix list   |
 | `<leader>e`  | toggle the file explorer sidebar (netrw) |
-| `<leader>jf` | format the file or selection             |
+| `=`          | format the current buffer in normal mode |
 | `<leader>tb` | toggle the blame, kept across sessions   |
 | `S`          | flash jump                               |
 | `gd`         | go to definition                         |
@@ -82,7 +82,7 @@ snippets stay out of the menu. type `@` before a word, like `@for`, to list only
 ~ git and diagnostic signs go before the line number and take their own column\
 ~ blink.cmp with its own snippet engine and friendly-snippets\
 ~ mason installs clangd, omnisharp, lua_ls, pyright, rust_analyzer, gopls, html, cssls, ts_ls, eslint and jsonls\
-~ conform formats on save with stylua, csharpier, clang-format, ruff, rustfmt, goimports + gofumpt and prettier, all at 2 spaces except go, which gofmt keeps on tabs. csharpier gets its indent from `csharpier.json`\
+~ `=` runs conform with stylua, csharpier, clang-format, ruff, rustfmt, goimports + gofumpt and prettier, all at 2 spaces except go, which gofmt keeps on tabs. csharpier gets its indent from `csharpier.json`\
 ~ `<Tab>` and `>>` indent 2 spaces in every filetype. python, rust, markdown and go don't switch to their own style\
 ~ diagnostics show in full under the cursor's line and nowhere else, in normal mode only: insert, replace and visual mode hide them, as in vis\
 ~ neovim 0.12's new message ui, so no "press ENTER" prompts\
@@ -100,7 +100,7 @@ snippets stay out of the menu. type `@` before a word, like `@for`, to list only
 ~ `.rv`, `.revo` and files with a revo shebang get the `revo` filetype\
 ~ `revo lsp` runs as the language server, with inlay hints on\
 ~ the parser builds from `~/.local/share/revo/tree-sitter-revo-current`\
-~ `revo lsp` also formats on save, through conform's lsp fallback\
+~ `=` formats Revo through conform's `revo lsp` fallback\
 ~ 41 snippets in `snippets/revo.json`, like `fn`, `match`, `test`, `class` and `cli`
 
 > [!TIP]
@@ -120,7 +120,7 @@ lua/plugins/colorscheme.lua rime
 lua/plugins/treesitter.lua  treesitter and its parsers
 lua/plugins/lsp.lua         mason, lspconfig, lazydev
 lua/plugins/completion.lua  blink.cmp and the @ snippet trigger
-lua/plugins/formatting.lua  conform and <leader>jf
+lua/plugins/formatting.lua  conform and =
 lua/plugins/editor.lua      flash, autopairs, ts-autotag, gitsigns
 lua/plugins/ui.lua          lualine, render-markdown
 lua/plugins/snacks.lua      snacks: images, indent guides, words
