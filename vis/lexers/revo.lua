@@ -34,7 +34,7 @@ lex:add_rule('atom', lex:tag(lexer.STRING .. '.symbol',
 	B(1 - (lexer.alnum + S('_:)]}"'))) * ':' * lexer.word))
 
 lex:add_rule('builtin', lex:tag(lexer.FUNCTION_BUILTIN, lexer.word_match{
-	'print', 'panic', 'join', 'set_meta', 'expect', 'expect_eq', 'self',
+	'print', 'panic', 'set_meta', 'assert', 'assert_eq', 'self',
 }))
 lex:add_rule('function', lex:tag(lexer.FUNCTION, lexer.word) * #(P('!')^-1 * '('))
 

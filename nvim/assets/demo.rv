@@ -2,6 +2,8 @@
  cold: a tiny weather report, written for the readme screenshots
 !#
 
+use "std:testing"
+
 #* a station either sent a temperature or stopped answering *#
 type Reading = {:temp, number} | {:offline, string}
 type Report = {:ok, string} | {:err, atom}
@@ -29,6 +31,7 @@ fn report(readings: table) -> Report do
     match r
       | {:temp, c} => temps:push(c)
       | {:offline, _} => offline += 1
+      | _ => :nil
   end
 
   const avg = average(temps)?
@@ -36,9 +39,9 @@ fn report(readings: table) -> Report do
 end
 
 test "describe sorts the cold" do
-  expect_eq(describe(-40), "deadly")?
-  expect_eq(describe(-5), "frosty")?
-  expect_eq(describe(5), "thawing")?
+  testing.expect_eq(describe(-40), "deadly")?
+  testing.expect_eq(describe(-5), "frosty")?
+  testing.expect_eq(describe(5), "thawing")?
 end
 
 print(report({{:temp, -12}, {:offline, "ridge"}, {:temp, -31}}))
