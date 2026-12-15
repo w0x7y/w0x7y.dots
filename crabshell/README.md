@@ -4,7 +4,7 @@ two Rust Wayland desktop shells built on `crabshell`: `rime` (floating frosted-g
 
 ### install
 
-needs `crabshell` installed (on `$PATH` or `~/.cargo/bin/crabshell`), a Rust toolchain, and the fonts for the layouts you use (`Maple Mono NF` for `rime`, `Terminess Nerd Font Mono` for `minimal`).
+needs `crabshell` installed (on `$PATH` or `~/.cargo/bin/crabshell`), a Rust toolchain, and the fonts for the layouts you use (`Maple Mono NF` for `rime`, `IosevkaTerm Nerd Font Mono` for `minimal`).
 
 switch shells with the repo layout script:
 
@@ -20,7 +20,7 @@ dots-layout swap crabshell minimal
 
 | feature | `rime/` | `minimal/` |
 | --- | --- | --- |
-| font | Maple Mono NF | Terminess Nerd Font Mono |
+| font | Maple Mono NF | IosevkaTerm Nerd Font Mono |
 | bar | floating 34px glass islands (workspaces, now playing, clock, status/tray) | full-width flush 36px opaque strip with 1px bottom hairline |
 | surfaces | 0.62 dark / 0.66 light blurred glass, rounded corners, drop shadows | solid opaque flat surfaces, 0px corners, no blur, shadows or hover flashes |
 | motion | damped spring animations | zero animations |
@@ -60,7 +60,7 @@ minimal/                flat 0px text-first shell crate
   src/components/       flat panel shell and helpers
   src/panels/           dash, cc, notif_center, toasts, launcher, picker, switcher, osd, lock, polkit, bt_agent
   src/services/         audio, bt, kbd, net, notifs, session, walls, weather
-  src/theme.rs          opaque flat rime / rime-frost palette and Terminess metrics
+  src/theme.rs          opaque flat rime / rime-frost palette and IosevkaTerm metrics
 ```
 
 _license: [mit](../LICENSE)_

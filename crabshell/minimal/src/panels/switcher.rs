@@ -11,7 +11,7 @@ use crate::ui::{Panel, Ui};
 const WIDTH: f32 = 164.0;
 const ROW_H: f32 = 40.0;
 const MAX_VISIBLE: usize = 10;
-// 164px - 2px left bar - 24px horizontal padding = 138px (~17 chars at 16px Terminess)
+// 164px - 2px left bar - 24px horizontal padding = 138px (~17 chars at 16px IosevkaTerm)
 const MAX_CHARS: usize = 17;
 
 fn short_app(app_id: &str) -> String {

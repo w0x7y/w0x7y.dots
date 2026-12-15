@@ -4,7 +4,7 @@ my [greetd](https://sr.ht/~kennylevinsen/greetd/) Wayland login screen built on 
 
 ### install
 
-needs `greetd`, Hyprland `0.57`+, a Rust toolchain, and the fonts for the layouts you use (`Maple Mono NF` for `rime`, `Terminess Nerd Font Mono` for `minimal`).
+needs `greetd`, Hyprland `0.57`+, a Rust toolchain, and the fonts for the layouts you use (`Maple Mono NF` for `rime`, `IosevkaTerm Nerd Font Mono` for `minimal`).
 
 `just link` symlinks `~/.config/crabshell-greeter` to this directory. build and install once (run `sudo ./install.sh` as your login user so `SUDO_USER` is detected):
 
@@ -21,7 +21,7 @@ sudo ./install.sh
 ~ auto-detects the default login user from `/var/cache/rime-greeter/user` (written by `install.sh` and updated on login) or the first regular user in `/etc/passwd`\
 ~ follows `/var/cache/rime-greeter/layout` (`rime` or `minimal`, written by `dots-layout swap crabshell <name>`) and `/var/cache/rime-greeter/variant` (`rime` or `rime-frost`, written by `hyprland/scripts/theme.sh`)\
 ~ `rime` mode: blurred wallpaper, Maple Mono NF, glass avatar badge and password pill\
-~ `minimal` mode: flat opaque `mantle` backdrop, Terminess Nerd Font Mono, same vertical rhythm as `rime`, compact `190x34` transparent password box with inline keyboard layout\
+~ `minimal` mode: flat opaque `mantle` backdrop, IosevkaTerm Nerd Font Mono, same vertical rhythm as `rime`, compact `190x34` transparent password box with inline keyboard layout\
 ~ bottom-left session picker discovers `.desktop` files in `/usr/share/wayland-sessions` and `/usr/share/xsessions` and remembers your last choice in `/var/cache/rime-greeter/session`\
 ~ bottom-right reboot and power-off controls\
 ~ `us,il` keyboard layouts toggled with Caps Lock (from `rime-greeter-hyprland.lua`), shown live inside the password bar

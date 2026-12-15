@@ -1,6 +1,6 @@
-/* Minimal layout: 0% corner radius, tight 4px gaps, flat surfaces, Terminess Nerd Font */
+/* Minimal layout: 0% corner radius, tight 4px gaps, flat surfaces, IosevkaTerm Nerd Font Mono */
 :root {
-  --rime-font: 'Terminess Nerd Font Mono';
+  --rime-font: 'IosevkaTerm Nerd Font Mono';
   --rime-radius: 0px;
   --rime-radius-small: 0px;
   --rime-radius-pill: 0px;

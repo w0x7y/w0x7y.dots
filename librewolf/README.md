@@ -19,7 +19,7 @@ dots-layout swap librewolf minimal
 ### layouts
 
 ~ `rime`: rounded chrome (`8px` buttons, `9px` tabs with soft selected-tab shadow, `10px` panels/popups, full pill URL bar)\
-~ `minimal`: `0px` corners across buttons, tabs, URL bar, menus, panels and sidebar, no selected-tab shadow, and Terminess Nerd Font Mono across the browser UI
+~ `minimal`: `0px` corners across buttons, tabs, URL bar, menus, panels and sidebar, no selected-tab shadow, and IosevkaTerm Nerd Font Mono across the browser UI
 
 ### what's in it
 
@@ -31,7 +31,7 @@ dots-layout swap librewolf minimal
 ```text
 userChrome.css       dark/light Rime palette and default rounded geometry
 layouts/rime.css     uses the default rounded geometry from userChrome.css
-layouts/minimal.css  0px corners, flat tabs and Terminess Nerd Font Mono
+layouts/minimal.css  0px corners, flat tabs and IosevkaTerm Nerd Font Mono
 ```
 
 _license: [mit](../LICENSE)_

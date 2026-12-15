@@ -35,7 +35,7 @@ dots-layout pick               # pick a full profile or single app with fzf
 | layout | font | look | opacity and motion |
 | --- | --- | --- | --- |
 | `rime` | Maple Mono NF | rounded corners, floating glass islands, pill status bars, icons | 0.62 dark / 0.66 light glass, blur, shadows, spring animations |
-| `minimal` | Terminess Nerd Font Mono | 0px corners, flush opaque top bar, flat square bars, text-only indicators | 0.92 terminal/VSCodium, no blur, shadows, animations or hover highlights |
+| `minimal` | IosevkaTerm Nerd Font Mono | 0px corners, flush opaque top bar, flat square bars, text-only indicators | 0.92 terminal/VSCodium, no blur, shadows, animations or hover highlights |
 
 switching `crabshell` also writes `/var/cache/rime-greeter/layout` (when writable) so the `greetd` login screen matches the active layout automatically.
 

@@ -1,4 +1,4 @@
-/* Minimal layout: 0% corner radius, flat tabs, and Terminess Nerd Font */
+/* Minimal layout: 0% corner radius, flat tabs, and IosevkaTerm Nerd Font Mono */
 :root {
   --toolbarbutton-border-radius: 0px !important;
   --panel-border-radius: 0px !important;
@@ -21,7 +21,7 @@ panel,
 panel *,
 #sidebar-box,
 #sidebar-box * {
-  font-family: 'Terminess Nerd Font Mono', monospace !important;
+  font-family: 'IosevkaTerm Nerd Font Mono', monospace !important;
 }
 
 #urlbar {

@@ -14,7 +14,7 @@ use crabshell::serde_json::{self, Value};
 const DEFAULT_SESSION_CMD: &[&str] = &["uwsm", "start", "-e", "-D", "Hyprland", "hyprland.desktop"];
 const CACHE_DIR: &str = "/var/cache/rime-greeter";
 const RIME_FONT: &str = "Maple Mono NF";
-const MINIMAL_FONT: &str = "Terminess Nerd Font Mono";
+const MINIMAL_FONT: &str = "IosevkaTerm Nerd Font Mono";
 const DEMI_BOLD: u16 = 600;
 const MIN_INPUT_W: f32 = 190.0;
 const MIN_INPUT_H: f32 = 34.0;

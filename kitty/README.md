@@ -4,7 +4,7 @@ my [kitty](https://sw.kovidgoyal.net/kitty/) config (default terminal in Hyprlan
 
 ### install
 
-needs kitty, [Maple Mono NF](https://github.com/subframe7536/maple-font) (for `rime`) and Terminess Nerd Font Mono (for `minimal`).
+needs kitty, [Maple Mono NF](https://github.com/subframe7536/maple-font) (for `rime`) and IosevkaTerm Nerd Font Mono (for `minimal`).
 
 recommended via the repo switcher (links `~/.config/kitty/` and enables live reloads):
 
@@ -25,7 +25,7 @@ ln -sfn layouts/rime.conf ~/.config/kitty/layout.conf
 `kitty.conf` includes `layout.conf` at the end. `dots-layout swap kitty <rime|minimal>` flips the symlink and sends `SIGUSR1` to reload every open kitty window live:
 
 ~ `rime`: Maple Mono NF at 18, 10px padding, `0.62` background opacity (matching crabshell bar islands), blur on\
-~ `minimal`: Terminess Nerd Font Mono at 18, 4px padding, `0.92` background opacity, blur off
+~ `minimal`: IosevkaTerm Nerd Font Mono at 18, 4px padding, `0.92` background opacity, blur off
 
 ### what's in it
 
@@ -39,7 +39,7 @@ ln -sfn layouts/rime.conf ~/.config/kitty/layout.conf
 ```text
 kitty.conf                    base settings, includes layout.conf
 layouts/rime.conf             Maple Mono NF, 10px padding, 0.62 opacity, blur on
-layouts/minimal.conf          Terminess Nerd Font Mono, 4px padding, 0.92 opacity, blur off
+layouts/minimal.conf          IosevkaTerm Nerd Font Mono, 4px padding, 0.92 opacity, blur off
 dark-theme.auto.conf          rime dark palette
 light-theme.auto.conf         rime-frost light palette
 no-preference-theme.auto.conf fallback dark palette

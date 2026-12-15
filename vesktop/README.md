@@ -19,7 +19,7 @@ dots-layout swap vesktop minimal
 ### layouts
 
 ~ `rime`: Maple Mono NF, 12px cards, 8px rows/menus, 999px pill buttons/search/badges, 8px card gaps, 11px Read All button\
-~ `minimal`: Terminess Nerd Font Mono, 0px corner radius across every element and Discord radius token, 4px gaps, drop shadows disabled, 13px Read All button
+~ `minimal`: IosevkaTerm Nerd Font Mono, 0px corner radius across every element and Discord radius token, 4px gaps, drop shadows disabled, 13px Read All button
 
 ### what's in it
 
@@ -32,7 +32,7 @@ dots-layout swap vesktop minimal
 ```text
 quickCss.css         base chrome cleanup and variable-driven rules
 layouts/rime.css     Maple Mono NF, rounded cards and pills, 8px gaps
-layouts/minimal.css  Terminess Nerd Font Mono, 0px corners, 4px gaps, no shadows
+layouts/minimal.css  IosevkaTerm Nerd Font Mono, 0px corners, 4px gaps, no shadows
 ```
 
 _license: [mit](../LICENSE)_

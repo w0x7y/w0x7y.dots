@@ -101,7 +101,7 @@ impl Palette {
 }
 
 // ---- type ----
-pub const FONT: &str = "Terminess Nerd Font Mono";
+pub const FONT: &str = "IosevkaTerm Nerd Font Mono";
 pub const FONT_SIZE: f32 = 16.0; // bar and body
 pub const FONT_SMALL: f32 = 14.0; // meta
 pub const FONT_TINY: f32 = 13.0;
