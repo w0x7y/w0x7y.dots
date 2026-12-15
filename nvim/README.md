@@ -20,13 +20,20 @@ my neovim config. one file per feature, [rime](https://github.com/w0x7y/rime) co
 
 needs neovim `0.12`+, git and a nerd font
 
+link from the repo root (enables live `dots-layout swap nvim <rime|minimal>`):
+
+```sh
+just link
+nvim
+```
+
+or copy standalone:
+
 ```sh
 git clone https://github.com/w0x7y/w0x7y.dots
 cp -r w0x7y.dots/nvim ~/.config/
 nvim
 ```
-
-if you use the repo's layout switcher, run `just link` after copying so `options.lua`, `ui.lua` and `lua/layouts/` link back to the repo and `dots-layout swap nvim <rime|minimal>` hot-reloads running instances.
 
 lazy.nvim installs itself and every plugin on first start\
 mason then installs the language servers

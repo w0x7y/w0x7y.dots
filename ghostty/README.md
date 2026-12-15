@@ -6,6 +6,14 @@ my [ghostty](https://ghostty.org) config. [rime](https://github.com/w0x7y/rime) 
 
 needs ghostty and the [maple mono nf](https://github.com/subframe7536/maple-font) font. made on ghostty `1.4`
 
+link from the repo root:
+
+```sh
+just link
+```
+
+or copy standalone:
+
 ```sh
 git clone https://github.com/w0x7y/w0x7y.dots
 cp -r w0x7y.dots/ghostty ~/.config/

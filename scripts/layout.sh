@@ -7,6 +7,7 @@ CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}/dots-layout"
 CRABSHELL="$(command -v crabshell 2>/dev/null || printf '%s/.cargo/bin/crabshell' "$HOME")"
 APPS=(hyprland crabshell kitty tmux vis nvim vesktop librewolf)
+STATIC_APPS=(fish ghostty crabshell-greeter)
 
 list_app() {
   local f d
@@ -130,23 +131,41 @@ link_app() {
       ;;
     tmux)
       mkdir -p "$CFG/tmux"
-      for item in tmux.conf layouts; do
-        link_entry "$DOTS/tmux/$item" "$CFG/tmux/$item"
+      for item in tmux.conf colors-rime.conf colors-rime-frost.conf rime.conf rime-frost.conf layouts; do
+        [ -e "$DOTS/tmux/$item" ] && link_entry "$DOTS/tmux/$item" "$CFG/tmux/$item"
       done
+      [ -e "$CFG/tmux/colors.conf" ] || ln -sfn "colors-rime.conf" "$CFG/tmux/colors.conf"
       [ -e "$CFG/tmux/layout.conf" ] || ln -sfn "layouts/rime.conf" "$CFG/tmux/layout.conf"
       ;;
     vis)
-      mkdir -p "$CFG/vis/plugins/vis-modal"
-      link_entry "$DOTS/vis/visrc.lua" "$CFG/vis/visrc.lua"
-      link_entry "$DOTS/vis/plugins/vis-modal/init.lua" "$CFG/vis/plugins/vis-modal/init.lua"
-      link_entry "$DOTS/vis/layouts" "$CFG/vis/layouts"
+      mkdir -p "$CFG/vis/plugins/vis-ts-highlight"
+      for item in visrc.lua csharpier.json config themes lexers layouts; do
+        [ -e "$DOTS/vis/$item" ] && link_entry "$DOTS/vis/$item" "$CFG/vis/$item"
+      done
+      for item in "$DOTS/vis/plugins"/*; do
+        [ -e "$item" ] || continue
+        local base
+        base="$(basename "$item")"
+        if [ "$base" = "vis-ts-highlight" ]; then
+          # Keep compiled ts.so local to ~/.config/vis instead of inside the repo
+          local f
+          for f in init.lua Makefile ts.c; do
+            [ -e "$item/$f" ] && link_entry "$item/$f" "$CFG/vis/plugins/vis-ts-highlight/$f"
+          done
+        else
+          link_entry "$item" "$CFG/vis/plugins/$base"
+        fi
+      done
       [ -e "$CFG/vis/layout.lua" ] || ln -sfn "layouts/rime.lua" "$CFG/vis/layout.lua"
       ;;
     nvim)
-      mkdir -p "$CFG/nvim/lua/config" "$CFG/nvim/lua/plugins"
-      link_entry "$DOTS/nvim/lua/config/options.lua" "$CFG/nvim/lua/config/options.lua"
-      link_entry "$DOTS/nvim/lua/plugins/ui.lua" "$CFG/nvim/lua/plugins/ui.lua"
-      link_entry "$DOTS/nvim/lua/layouts" "$CFG/nvim/lua/layouts"
+      mkdir -p "$CFG/nvim/lua"
+      for item in init.lua csharpier.json ftplugin snippets lazy-lock.json; do
+        [ -e "$DOTS/nvim/$item" ] && link_entry "$DOTS/nvim/$item" "$CFG/nvim/$item"
+      done
+      for item in config plugins layouts; do
+        [ -e "$DOTS/nvim/lua/$item" ] && link_entry "$DOTS/nvim/lua/$item" "$CFG/nvim/lua/$item"
+      done
       [ -e "$CFG/nvim/lua/layout.lua" ] || ln -sfn "layouts/rime.lua" "$CFG/nvim/lua/layout.lua"
       ;;
     vesktop)
@@ -162,10 +181,36 @@ link_app() {
   esac
 }
 
+link_static() {
+  local app="$1" item
+  case "$app" in
+    fish)
+      # Keep fish_variables local instead of symlinking the whole ~/.config/fish dir
+      mkdir -p "$CFG/fish"
+      for item in config.fish themes conf.d functions autopair.LICENSE; do
+        [ -e "$DOTS/fish/$item" ] && link_entry "$DOTS/fish/$item" "$CFG/fish/$item"
+      done
+      ;;
+    ghostty)
+      mkdir -p "$CFG/ghostty"
+      for item in config.ghostty themes shaders; do
+        [ -e "$DOTS/ghostty/$item" ] && link_entry "$DOTS/ghostty/$item" "$CFG/ghostty/$item"
+      done
+      ;;
+    crabshell-greeter)
+      link_entry "$DOTS/crabshell-greeter" "$CFG/crabshell-greeter"
+      ;;
+  esac
+}
+
 cmd_link() {
   local app
   for app in "${APPS[@]}"; do
     link_app "$app"
+    echo "Linked $app"
+  done
+  for app in "${STATIC_APPS[@]}"; do
+    link_static "$app"
     echo "Linked $app"
   done
   mkdir -p "$HOME/.local/bin"

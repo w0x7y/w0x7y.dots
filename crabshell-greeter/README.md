@@ -6,7 +6,7 @@ my [greetd](https://sr.ht/~kennylevinsen/greetd/) Wayland login screen built on 
 
 needs `greetd`, Hyprland `0.57`+, a Rust toolchain, and the fonts for the layouts you use (`Maple Mono NF` for `rime`, `Terminess Nerd Font Mono` for `minimal`).
 
-build and install once from the repo (run `sudo ./install.sh` as your login user so `SUDO_USER` is detected):
+`just link` symlinks `~/.config/crabshell-greeter` to this directory. build and install once (run `sudo ./install.sh` as your login user so `SUDO_USER` is detected):
 
 ```sh
 cd crabshell-greeter

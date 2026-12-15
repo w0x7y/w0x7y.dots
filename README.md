@@ -14,9 +14,9 @@ cd w0x7y.dots
 just link
 ```
 
-`just link` (or `./scripts/layout.sh link`) symlinks the eight layout-managed apps (`hyprland`, `crabshell`, `kitty`, `tmux`, `vis`, `nvim`, `vesktop`, `librewolf`) into `~/.config/` and links `~/.local/bin/dots-layout`.
+`just link` (or `./scripts/layout.sh link`) symlinks all configs (`hyprland`, `crabshell`, `crabshell-greeter`, `kitty`, `ghostty`, `tmux`, `fish`, `nvim`, `vis`, `vesktop`, `librewolf`) into `~/.config/` and installs `~/.local/bin/dots-layout`.
 
-for `fish` and `ghostty`, copy the folders you want into `~/.config/`. for `vis`, follow its [install instructions](vis/#install) to set up `vis-plug` and build the tree-sitter module. each readme lists its own dependencies.
+for `vis`, also follow its [install instructions](vis/#install) to clone `vis-plug` and build the tree-sitter module. for `crabshell-greeter`, build and run `sudo ./install.sh` once. Zed and VSCodium stay manual merges (see below). each readme lists its own dependencies.
 
 ### switching themes and layouts
 

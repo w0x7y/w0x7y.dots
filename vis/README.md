@@ -15,18 +15,15 @@ windows open side by side by default. on stock vis, indent guides shade a cell w
 ```sh
 git clone https://github.com/w0x7y/w0x7y.dots
 cd w0x7y.dots
+just link
 VIS_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/vis"
-mkdir -p "$VIS_CONFIG/plugins"
 if [ ! -f "$VIS_CONFIG/plugins/vis-plug/init.lua" ]; then
   git clone --depth 1 https://github.com/erf/vis-plug "$VIS_CONFIG/plugins/vis-plug"
 fi
-cp -R vis/. "$VIS_CONFIG/"
 make -C "$VIS_CONFIG/plugins/vis-ts-highlight"
 ```
 
-if you use the repo's layout switcher, run `just link` after installing so `visrc.lua`, `plugins/vis-modal/init.lua` and `layouts/` link back to the repo.
-
-for an existing checkout, run `git pull --ff-only` from the dotfiles repo and use the steps from the `VIS_CONFIG` line onward. back up your current config first if you've edited it locally.
+`just link` symlinks `visrc.lua`, `config/`, `themes/`, `lexers/`, `layouts/` and the bundled plugins into `$VIS_CONFIG` while keeping `vis-plug/` and compiled `vis-ts-highlight/ts.so` local. back up your current config first if you've edited it locally.
 
 vis-plug clones vis-gitsigns, vis-indent-guides, vis-cursorshape, vis-smartindent, vis-diredit and vis-statusbar on first launch. use `:plug-list` to see their checkouts and `:plug-outdated` / `:plug-update` to check for or apply updates. the other plugins load from the copies bundled here.
 

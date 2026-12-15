@@ -6,6 +6,14 @@ my [fish](https://fishshell.com) config. [rime](https://github.com/w0x7y/rime) c
 
 needs eza for `ls` and `lt`, bat for man pages and ripgrep for `rgrep`. fastfetch, tty-clock, pipes.sh and sl are optional, for the functions named after them. `functions/fastfetch.fish` reads its configs from `~/.config/fastfetch/`, which isn't in this repo. made on fish `4.9`
 
+link from the repo root (keeps `~/.config/fish/fish_variables` local):
+
+```sh
+just link
+```
+
+or copy standalone:
+
 ```sh
 git clone https://github.com/w0x7y/w0x7y.dots
 cp -r w0x7y.dots/fish ~/.config/
