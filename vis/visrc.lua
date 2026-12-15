@@ -29,7 +29,11 @@ vis.ftdetect.filetypes.revo = { ext = { "%.rv$", "%.revo$" }, utility = { "^revo
 -- Plugins
 
 require("plugins/vis-ts-highlight")
-require("plugins/vis-modal") -- status line
+local modal = require("plugins/vis-modal") -- status line
+local ok_layout, vis_layout = pcall(require, "layout")
+if ok_layout and type(vis_layout) == "table" and vis_layout.rounded ~= nil then
+  modal.rounded = vis_layout.rounded
+end
 require("plugins/vis-autoclose")
 require("plugins/vis-colorizer")
 

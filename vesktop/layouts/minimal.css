@@ -1,0 +1,30 @@
+/* Minimal layout: 0% corner radius, tight 4px gaps, flat surfaces, Terminess Nerd Font */
+:root {
+  --rime-font: 'Terminess Nerd Font Mono';
+  --rime-radius: 0px;
+  --rime-radius-small: 0px;
+  --rime-radius-pill: 0px;
+  --rime-gap: 4px;
+  --rime-ranb-font-size: 13px;
+  --radius-none: 0px;
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-xxl: 0px;
+  --radius-round: 0px;
+  --elevation-low: none;
+  --elevation-medium: none;
+  --elevation-high: none;
+  --shadow-low: none;
+  --shadow-medium: none;
+  --shadow-high: none;
+}
+
+*,
+*::before,
+*::after {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}

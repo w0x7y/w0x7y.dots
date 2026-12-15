@@ -1,6 +1,6 @@
 # nvim, w0x7y special
 
-my neovim config. one file per feature, [rime](https://github.com/w0x7y/rime) colors and [revo](https://github.com/if-not-nil/revo) support
+my neovim config. one file per feature, [rime](https://github.com/w0x7y/rime) colors, swappable `rime`/`minimal` UI layouts and [revo](https://github.com/if-not-nil/revo) support
 
 <p align="center">
 <img width="49%" alt="editing revo in rime, with inlay hints and git signs on a shaded strip" src="assets/1.png" />
@@ -10,6 +10,7 @@ my neovim config. one file per feature, [rime](https://github.com/w0x7y/rime) co
 <p align="center">
 <a href="#install">install</a> |
 <a href="#keys">keys</a> |
+<a href="#layouts">layouts</a> |
 <a href="#whats-in-it">what's in it</a> |
 <a href="#revo">revo</a> |
 <a href="#layout">layout</a>
@@ -25,6 +26,8 @@ cp -r w0x7y.dots/nvim ~/.config/
 nvim
 ```
 
+if you use the repo's layout switcher, run `just link` after copying so `options.lua`, `ui.lua` and `lua/layouts/` link back to the repo and `dots-layout swap nvim <rime|minimal>` hot-reloads running instances.
+
 lazy.nvim installs itself and every plugin on first start\
 mason then installs the language servers
 
@@ -33,16 +36,16 @@ mason then installs the language servers
 
 <br>
 
-| program                                                              | for                                               |
-| -------------------------------------------------------------------- | ------------------------------------------------- |
-| `fd`                                                                 | `<leader>ff`                                      |
-| `rg`                                                                 | `<leader>fg`                                      |
-| `tree-sitter` cli and a c compiler                                   | building parsers                                  |
-| `revo`                                                               | the revo lsp, from `$PATH` or `~/.local/bin/revo` |
-| a python venv in `~/.local/share/better-sql-venv`                    | better-sql.nvim                                   |
-| kitty, wezterm or ghostty                                            | showing images                                    |
-| `magick`                                                             | images that aren't png                            |
-| `stylua`, `ruff`, `prettier`, `clang-format`, `rustfmt`, `csharpier`, `goimports`, `gofumpt`| manual formatting                                 |
+| program | for |
+| --- | --- |
+| `fd` | `<leader>ff` |
+| `rg` | `<leader>fg` |
+| `tree-sitter` cli and a c compiler | building parsers |
+| `revo` | the revo lsp, from `$PATH` or `~/.local/bin/revo` |
+| a python venv in `~/.local/share/better-sql-venv` | better-sql.nvim |
+| kitty, wezterm or ghostty | showing images |
+| `magick` | images that aren't png |
+| `stylua`, `ruff`, `prettier`, `clang-format`, `rustfmt`, `csharpier`, `goimports`, `gofumpt` | manual formatting |
 
 on arch: `pacman -S stylua ruff prettier clang gofumpt go-tools`, `rustfmt` comes with rust, and `dotnet tool install -g csharpier` with `~/.dotnet/tools` on your `PATH`
 
@@ -52,24 +55,31 @@ on arch: `pacman -S stylua ruff prettier clang gofumpt go-tools`, `rustfmt` come
 
 leader is `<space>`
 
-| key          | does                                     |
-| ------------ | ---------------------------------------- |
-| `<leader>ff` | find files, `:find` with a fuzzy menu    |
-| `<leader>fg` | grep the project into the quickfix list  |
-| `<leader>fb` | buffers, `:buffer` with a fuzzy menu     |
-| `<leader>fk` | list every keymap                        |
-| `<leader>fd` | every diagnostic, in the quickfix list   |
-| `<leader>e`  | toggle the file explorer sidebar (netrw) |
-| `=`          | format the current buffer in normal mode |
-| `<leader>tb` | toggle the blame, kept across sessions   |
-| `S`          | flash jump                               |
-| `gd`         | go to definition                         |
+| key | does |
+| --- | --- |
+| `<leader>ff` | find files, `:find` with a fuzzy menu |
+| `<leader>fg` | grep the project into the quickfix list |
+| `<leader>fb` | buffers, `:buffer` with a fuzzy menu |
+| `<leader>fk` | list every keymap |
+| `<leader>fd` | every diagnostic, in the quickfix list |
+| `<leader>e` | toggle the file explorer sidebar (netrw) |
+| `=` | format the current buffer in normal mode |
+| `<leader>tb` | toggle the blame, kept across sessions |
+| `S` | flash jump |
+| `gd` | go to definition |
 
 the other lsp keys are neovim's own: `grr` references, `grn` rename, `gra` code action, `gri` implementation, `gO` symbols, `K` hover
 
 in completion, `<Tab>` and `<S-Tab>` move through items and snippet fields\
 `<CR>` only confirms an item you picked, `<C-space>` shows its docs\
 snippets stay out of the menu. type `@` before a word, like `@for`, to list only snippets. the `@` goes away when one expands
+
+### layouts
+
+`lua/config/options.lua` and `lua/plugins/ui.lua` read `lua/layout.lua` (symlinked to `lua/layouts/rime.lua` or `lua/layouts/minimal.lua`). running `dots-layout swap nvim <rime|minimal>` flips the symlink and triggers `v:lua.dots_reload_layout()` on every running Neovim socket:
+
+~ `rime`: `rounded` float borders, rounded lualine pills, Nerd Font icons on\
+~ `minimal`: `single` float borders, flat square lualine blocks, icons off
 
 ### what's in it
 
@@ -89,7 +99,7 @@ snippets stay out of the menu. type `@` before a word, like `@for`, to list only
 ~ the command line only shows while you type. messages show bottom right on the editor background for 4 seconds, `g<` brings the last one back\
 ~ treesitter indents and folds too. files open with every fold open. languages without treesitter indent rules fall back to vim's own: c# gets vim's c# indent, revo indents after `do`, `else` and open brackets and dedents `end`\
 ~ `:Undotree` browses the undo history, which survives closing the file\
-~ lualine as rounded pills on the editor's background, like the tmux bar, the mode colored by mode. it shows `recording @q` while a macro records\
+~ lualine floating on the editor's background, like the tmux bar, the mode colored by mode. it shows `recording @q` while a macro records\
 ~ treesitter, lualine, gitsigns, autopairs, ts-autotag, render-markdown, lazydev\
 ~ [better-sql.nvim](https://github.com/w0x7y/better-sql.nvim) with a `supabase` connection read from `~/.pg_service.conf`
 
@@ -111,18 +121,20 @@ snippets stay out of the menu. type `@` before a word, like `@for`, to list only
 ```text
 init.lua                    leader, then loads lua/config/
 csharpier.json              csharpier's 2 space indent
-lua/config/options.lua      options, diagnostics, yank highlight
+lua/config/options.lua      options, float border from layout, diagnostics, yank highlight
 lua/config/finder.lua       fuzzy : menu, :find, :grep, netrw and their keys
 lua/config/lsp.lua          gd on every lsp
 lua/config/lazy.lua         lazy.nvim bootstrap
 lua/config/revo.lua         revo filetype, lsp and parser
+lua/layouts/rime.lua        rounded borders, pills and icons
+lua/layouts/minimal.lua     single borders, flat blocks and no icons
 lua/plugins/colorscheme.lua rime
 lua/plugins/treesitter.lua  treesitter and its parsers
 lua/plugins/lsp.lua         mason, lspconfig, lazydev
 lua/plugins/completion.lua  blink.cmp and the @ snippet trigger
 lua/plugins/formatting.lua  conform and =
 lua/plugins/editor.lua      flash, autopairs, ts-autotag, gitsigns
-lua/plugins/ui.lua          lualine, render-markdown
+lua/plugins/ui.lua          lualine, render-markdown and dots_reload_layout()
 lua/plugins/snacks.lua      snacks: images, indent guides, words
 lua/plugins/sql.lua         better-sql.nvim
 ftplugin/revo.lua           revo comments and highlighting

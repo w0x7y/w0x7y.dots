@@ -1,6 +1,6 @@
 # vis, w0x7y special
 
-my [vis](https://github.com/martanne/vis) config. [rime](https://github.com/w0x7y/rime) colors, tree-sitter, lsp and [revo](https://github.com/if-not-nil/revo) support
+my [vis](https://github.com/martanne/vis) config. [rime](https://github.com/w0x7y/rime) colors, swappable `rime`/`minimal` status-bar layouts, tree-sitter, lsp and [revo](https://github.com/if-not-nil/revo) support
 
 ![vis with rime: git changes in the line numbers' colors, indent guides, an undefined global's warning after its line and the cursor line's blame](screenshots/rime.png)
 
@@ -24,6 +24,8 @@ cp -R vis/. "$VIS_CONFIG/"
 make -C "$VIS_CONFIG/plugins/vis-ts-highlight"
 ```
 
+if you use the repo's layout switcher, run `just link` after installing so `visrc.lua`, `plugins/vis-modal/init.lua` and `layouts/` link back to the repo.
+
 for an existing checkout, run `git pull --ff-only` from the dotfiles repo and use the steps from the `VIS_CONFIG` line onward. back up your current config first if you've edited it locally.
 
 vis-plug clones vis-gitsigns, vis-indent-guides, vis-cursorshape, vis-smartindent, vis-diredit and vis-statusbar on first launch. use `:plug-list` to see their checkouts and `:plug-outdated` / `:plug-update` to check for or apply updates. the other plugins load from the copies bundled here.
@@ -34,19 +36,19 @@ language servers and formatters run from `$PATH`. `vis-ts-highlight` reuses neov
 
 leader is `<space>`
 
-| key                       | does                                          |
-| ------------------------- | --------------------------------------------- |
-| `<leader>ff`              | find files (fzf), `<C-v>` opens in a split    |
-| `<leader>e`               | edit this file's folder as a buffer (diredit) |
-| `<leader>y` / `<leader>p` | copy the selection / paste, system clipboard  |
-| `<Tab>` / `<S-Tab>`       | indent / dedent the selection                 |
-| `S`                       | search                                        |
-| `gd` / `<C-t>`            | go to definition / back                       |
-| `grn`                     | rename                                        |
-| `]d` / `[d`               | next / previous diagnostic                    |
-| `<leader>tb`              | toggle the blame, remembered across sessions  |
-| `K`                       | the definition under the cursor, in a popup   |
-| `<C-space>`               | completion menu, or its docs, in insert mode  |
+| key | does |
+| --- | --- |
+| `<leader>ff` | find files (fzf), `<C-v>` opens in a split |
+| `<leader>e` | edit this file's folder as a buffer (diredit) |
+| `<leader>y` / `<leader>p` | copy the selection / paste, system clipboard |
+| `<Tab>` / `<S-Tab>` | indent / dedent the selection |
+| `S` | search |
+| `gd` / `<C-t>` | go to definition / back |
+| `grn` | rename |
+| `]d` / `[d` | next / previous diagnostic |
+| `<leader>tb` | toggle the blame, remembered across sessions |
+| `K` | the definition under the cursor, in a popup |
+| `<C-space>` | completion menu, or its docs, in insert mode |
 
 menus open on the bottom line, `esc esc` or `<C-c>` closes them\
 `K` ([vis-peek](https://github.com/w0x7y/vis-peek)) shows a function's source or the line that creates a variable, with the comment above it; `K` again, `<Escape>` or moving closes it. the status line shows the cursor line's problem, and hover is `:lspc-hover`
@@ -56,6 +58,13 @@ menus open on the bottom line, `esc esc` or `<C-c>` closes them\
 ![the completion menu after typing co: matched letters lit and each kind in its color](screenshots/complete.png)
 
 `<leader>ff` ([vis-fzf-open](https://codefloe.com/mcepl/vis-fzf-open), fd's files in fzf), and the completion menu ([vis-cmp](https://github.com/w0x7y/vis-cmp)) as you type: names only (`K` shows the rest), `<Tab>`/`<S-Tab>` pick, `<Enter>` accepts what you picked (a new line otherwise), `<C-y>` accepts the first, `<C-e>` closes
+
+### layouts
+
+`visrc.lua` loads `layout.lua` (symlinked to `layouts/rime.lua` or `layouts/minimal.lua`) and sets `vis-modal`'s `rounded` flag. swap with `dots-layout swap vis <rime|minimal>` (takes effect on next launch):
+
+~ `rime`: rounded pill caps on the status line\
+~ `minimal`: flat square blocks on the status line
 
 ### what's in it
 
@@ -76,10 +85,10 @@ menus open on the bottom line, `esc esc` or `<C-c>` closes them\
 
 what each layer adds: tree-sitter colors types, fields and parameter declarations, and clangd's semantic tokens mark macros, every use of a parameter and enum members
 
-the status line: mode, file, the cursor line's problem, the file's totals and line:col, each a rounded pill on the editor's background, the mode in blue
+the status line: mode, file, the cursor line's problem, the file's totals and line:col, each a rounded pill (or flat square block in `minimal`) on the editor's background, the mode in blue
 
 ```text
- NORMAL  open.lua  warning: Undefined global `nme`.          W1 H4  9:3
+ NORMAL  open.lua  warning: Undefined global `nme`.    W1 H4  9:3
 ```
 
 ![rime-frost, with vis-colorizer showing its palette in color, indent guides and the cursor line's blame](screenshots/rime-frost.png)
@@ -89,7 +98,9 @@ rime-frost, with vis-colorizer showing its palette in color
 ### layout
 
 ```text
-visrc.lua               options, plugins and keys
+visrc.lua               options, layout loader, plugins and keys
+layouts/rime.lua        rounded status-line pills
+layouts/minimal.lua     flat square status-line blocks
 config/lsp.lua          language servers and lsp keys
 config/format.lua       manual formatting with vis-format
 config/diagnostics.lua  diagnostics on the status line and after their line

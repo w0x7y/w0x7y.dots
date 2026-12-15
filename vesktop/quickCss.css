@@ -1,0 +1,157 @@
+/* Rime, rounded and stripped down like the VSCodium setup: no title bar, no store or
+   promo clutter, no scrollbars, and only the buttons used every day. Colors come from
+   rime.theme.css. Lost a button? Delete its line below. */
+
+:root {
+  --rime-font: 'Maple Mono NF';
+  --rime-radius: 12px; /* cards: channel list, chat, member list */
+  --rime-radius-small: 8px; /* rows, messages, menus */
+  --rime-radius-pill: 999px; /* buttons, tabs, search bar, badges */
+  --rime-gap: 8px; /* space between the cards */
+  --rime-ranb-font-size: 11px;
+  --font-primary: var(--rime-font), monospace;
+  --font-display: var(--rime-font), monospace;
+  --font-headline: var(--rime-font), monospace;
+  --font-code: var(--rime-font), monospace;
+}
+
+*,
+*::before,
+*::after {
+  font-family: var(--rime-font), monospace !important;
+  scrollbar-width: none !important; /* scrolling still works */
+}
+
+/* ~ chrome ~ */
+
+/* no title bar: back/forward are the mouse side buttons, the inbox is Ctrl+I */
+[class*="systemBar_"],
+[class*="base_"] > [class*="bar_"],
+[class*="winButtons"] {
+  display: none !important;
+}
+[class*="base_"] {
+  grid-template-rows: [top] 0 [titleBarEnd] min-content [noticeEnd] 1fr [end] !important;
+}
+
+/* server list: no Add a Server or Discover */
+[class*="listItem_"]:has([data-list-item-id="guildsnav___create-join-button"]),
+[class*="listItem_"]:has([data-list-item-id="guildsnav___guild-discover-button"]) {
+  display: none !important;
+}
+
+/* DM list: no conversation search (Ctrl+K), Nitro, Shop or Quests */
+[class*="searchBar_"]:has(> button),
+[class*="privateChannels_"] [class*="searchBar_"],
+[class*="channel_"]:has(a[href="/store"]),
+[class*="channel_"]:has(a[href="/shop"]),
+[class*="channel_"]:has(a[href="/quest-home"]) {
+  display: none !important;
+}
+
+/* friends page: no Active Now column */
+[class*="nowPlayingColumn_"] {
+  display: none !important;
+}
+
+/* channel header: calls, member list and search stay */
+[class*="toolbar_"] > [aria-label="Pinned Messages"],
+[class*="toolbar_"] > [aria-label="Threads"],
+[class*="toolbar_"] > [aria-label="Notification Settings"],
+[class*="toolbar_"] > [aria-label="Add to DM"],
+[class*="toolbar_"] > [aria-label="Add Friends to DM"],
+[class*="toolbar_"] > [aria-label="Inbox"],
+[class*="toolbar_"] > [aria-label="Help"] {
+  display: none !important;
+}
+
+/* message box: attach and emoji stay */
+[aria-label="Send a gift"],
+[aria-label="Open GIF picker"],
+[aria-label="Open sticker picker"],
+[class*="channelTextArea_"] [aria-label="Apps"] {
+  display: none !important;
+}
+
+/* user panel: mute, deafen and settings, without the device menus */
+[aria-label="Input Options"],
+[aria-label="Output Options"] {
+  display: none !important;
+}
+
+/* ~ noise on names ~ */
+
+/* avatar decorations, server tags and nameplates */
+[class*="avatarDecoration_"],
+[class*="clanTagChiplet_"],
+[class*="chipletContainerInline_"],
+[class*="chipletContainerInner_"],
+[class*="guildTagPill_"] {
+  display: none !important;
+}
+[class*="interactive_"] > [class*="container_"]:has(> [class*="videoContainer_"]) {
+  display: none !important;
+}
+
+/* Vencord's Read All button */
+.vc-ranb-button {
+  font-size: var(--rime-ranb-font-size) !important;
+  padding: 2px 0 !important;
+}
+
+/* ~ shape ~ */
+
+/* cards: the channel list and the page beside it */
+[class*="sidebarList_"] {
+  margin: var(--rime-gap) 0 var(--rime-gap) 0 !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: var(--rime-radius) !important;
+  overflow: hidden;
+}
+[class*="page_"] {
+  padding: var(--rime-gap) !important;
+}
+[class*="page_"] > main,
+[class*="page_"] > div {
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: var(--rime-radius) !important;
+  overflow: hidden;
+}
+
+/* the server list lines up with the cards, now there's no title bar above it */
+nav[class*="guilds_"] {
+  padding-top: var(--rime-gap) !important;
+}
+
+/* the user panel at the bottom left */
+[class*="panels_"] {
+  border-radius: var(--rime-radius) !important;
+}
+
+/* pills */
+button,
+[role="button"][class*="item_"],
+[class*="tabBar_"] [role="tab"],
+[class*="searchBar_"],
+[class*="numberBadge_"],
+[class*="textBadge_"] {
+  border-radius: var(--rime-radius-pill) !important;
+}
+
+/* rows and messages */
+[class*="interactive_"],
+[class*="peopleListItem_"],
+[class*="message_"],
+[class*="channelTextArea_"],
+[class*="channelTextArea_"] [class*="scrollableContainer_"] {
+  border-radius: var(--rime-radius-small) !important;
+}
+
+/* menus, popouts and dialogs */
+[class*="menu_"],
+[class*="popout_"],
+[class*="tooltip_"],
+[class*="autocomplete_"],
+[role="dialog"] {
+  border-radius: var(--rime-radius) !important;
+}

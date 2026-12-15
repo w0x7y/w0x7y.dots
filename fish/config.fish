@@ -1,7 +1,26 @@
 fish_config theme choose rime
-# Greet every new terminal with fastfetch (functions/fastfetch.fish picks the config)
-function fish_greeting
-    command -q fastfetch; and fastfetch
+set -g fish_greeting
+
+function fish_prompt
+  set -l last_status $status
+  set -l cwd_color $fish_color_cwd
+  set -l suffix '$'
+  if fish_is_root_user
+    set cwd_color $fish_color_cwd_root
+    set suffix '#'
+  end
+  set -l suffix_color normal
+  if test $last_status -ne 0
+    set suffix_color $fish_color_status
+  end
+  set_color $cwd_color
+  echo -n (prompt_pwd)
+  set_color normal
+  echo -n ' '
+  set_color $suffix_color
+  echo -n $suffix
+  set_color normal
+  echo -n ' '
 end
 
 set -gx EDITOR vis
@@ -10,7 +29,7 @@ set -gx BROWSER librewolf
 set -gx ANDROID_HOME ~/Android/Sdk
 # fish_add_path skips folders that don't exist, so this is safe on any machine
 fish_add_path -g ~/.local/bin ~/.cargo/bin ~/go/bin ~/.dotnet/tools \
-    $ANDROID_HOME/cmdline-tools/latest/bin $ANDROID_HOME/platform-tools $ANDROID_HOME/emulator
+  $ANDROID_HOME/cmdline-tools/latest/bin $ANDROID_HOME/platform-tools $ANDROID_HOME/emulator
 
 # man pages in color through bat
 set -gx MANROFFOPT -c

@@ -18,7 +18,8 @@ vim.cmd.packadd("nvim.undotree") -- :Undotree browses the undofile history
 vim.opt.showmode = false -- lualine shows the mode
 
 -- Looks
-vim.opt.winborder = "rounded" -- hover, signature and diagnostic floats
+local ok_layout, nvim_layout = pcall(require, "layout")
+vim.opt.winborder = (ok_layout and type(nvim_layout) == "table" and nvim_layout.border) or "rounded" -- hover, signature and diagnostic floats
 vim.opt.fillchars = { eob = " " } -- no ~ after the end of the buffer
 -- Full diagnostic message below the cursor's line only; no inline text on other lines
 vim.diagnostic.config({

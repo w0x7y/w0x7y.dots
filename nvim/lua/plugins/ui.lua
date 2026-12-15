@@ -6,6 +6,15 @@
 -- The pill caps: the Nerd Font half circles
 local CAP_LEFT, CAP_RIGHT = "\u{e0b6}", "\u{e0b4}"
 
+local function load_layout()
+  package.loaded["layout"] = nil
+  local ok, l = pcall(require, "layout")
+  if ok and type(l) == "table" then
+    return l
+  end
+  return { border = "rounded", pills = true, icons = true }
+end
+
 -- rime's palette for the colorscheme in use, or the nearest groups under another one
 local function pill_colors()
   local name = vim.g.colors_name or ""
@@ -75,15 +84,23 @@ local function statusline()
     draw_empty = true,
     padding = 0,
   }
-  -- Each component its own pill: a left cap, the text, a right cap and a space.
+  local layout = load_layout()
+  local use_pills = layout.pills ~= false
+  local use_icons = layout.icons ~= false
+  -- Each component its own pill (or flat square block in minimal):
   -- A pill whose component is empty goes away with its caps and space
   local function pills(...)
     local section = { split }
     for _, component in ipairs({ ... }) do
       component = type(component) == "table" and component or { component }
       component.color = component.color or fill
-      component.padding = 0
-      component.separator = { left = CAP_LEFT, right = CAP_RIGHT .. " " }
+      if use_pills then
+        component.padding = 0
+        component.separator = { left = CAP_LEFT, right = CAP_RIGHT .. " " }
+      else
+        component.padding = 1
+        component.separator = { left = "", right = " " }
+      end
       table.insert(section, component)
       table.insert(section, split)
     end
@@ -93,7 +110,7 @@ local function statusline()
   return {
     options = {
       theme = { normal = { a = bar, b = bar, c = bar }, inactive = { a = bar, b = bar, c = bar } },
-      icons_enabled = true,
+      icons_enabled = use_icons,
       globalstatus = true, -- one statusline across all splits
       -- the pills carry their own caps (pills above), so none between sections
       section_separators = "",
@@ -136,6 +153,12 @@ return {
     dependencies = { "nvim-tree/nvim-web-devicons" },
     config = function()
       local lualine = require("lualine")
+      local function apply_layout()
+        local l = load_layout()
+        vim.opt.winborder = l.border or "rounded"
+        lualine.setup(statusline())
+      end
+      _G.dots_reload_layout = apply_layout
       lualine.setup(statusline())
       -- :colorscheme rime-frost (theme.sh) recolors the pills
       vim.api.nvim_create_autocmd("ColorScheme", {

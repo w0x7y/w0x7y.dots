@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+
+if [ -z "${XDG_RUNTIME_DIR:-}" ] || [ ! -d "$XDG_RUNTIME_DIR" ]; then
+    export XDG_RUNTIME_DIR="/tmp/rime-greeter-runtime-$(id -u)"
+    mkdir -p "$XDG_RUNTIME_DIR"
+    chmod 700 "$XDG_RUNTIME_DIR"
+fi
+unset WAYLAND_DISPLAY
+
+exec >/dev/null 2>&1
+
+exec /usr/bin/start-hyprland -- --config /etc/greetd/rime-greeter-hyprland.lua

@@ -1,0 +1,85 @@
+/* Rime colors on the browser UI (https://w0x7y.dev/rime). With the
+   "System theme — auto" theme the UI follows the system color scheme, which
+   ~/.config/sway/scripts/theme.sh switches: rime when dark, rime frost when
+   light. Menus and popups take their colors from the GTK theme (~/.themes/Rime
+   or Rime-Frost), which switches along with it. The shapes (soft corners, pill
+   tabs, a pill url bar) are at the end, shared by both. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --toolbox-background-color: #1d2026 !important;
+    --toolbox-background-color-inactive: #1d2026 !important;
+    --toolbox-text-color: #c3ccd9 !important;
+    --toolbox-text-color-inactive: #9aa4b6 !important;
+    --toolbar-background-color: #23272e !important;
+    --toolbar-text-color: #c3ccd9 !important;
+    --toolbar-field-background-color: #2b3038 !important;
+    --toolbar-field-text-color: #c3ccd9 !important;
+    --toolbar-field-border-color: transparent !important;
+    --toolbar-field-background-color-focus: #2b3038 !important;
+    --toolbar-field-text-color-focus: #dce2eb !important;
+    --toolbar-field-border-color-focus: #7aa4e4 !important;
+    --tab-background-color-selected: #23272e !important;
+    --tab-text-color-selected: #dce2eb !important;
+    --urlbarview-background-color-selected: #3a404b !important;
+    --urlbarview-text-color-selected: #dce2eb !important;
+    --chrome-content-separator-color: #333842 !important;
+    --tabpanel-background-color: #23272e !important;
+    --focus-outline-color: #7aa4e4 !important;
+    --rime-shadow: rgba(0, 0, 0, 0.30) !important;
+  }
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --toolbox-background-color: #f7f8fa !important;
+    --toolbox-background-color-inactive: #f7f8fa !important;
+    --toolbox-text-color: #363d4a !important;
+    --toolbox-text-color-inactive: #566073 !important;
+    --toolbar-background-color: #eef1f5 !important;
+    --toolbar-text-color: #363d4a !important;
+    --toolbar-field-background-color: #e3e7ee !important;
+    --toolbar-field-text-color: #363d4a !important;
+    --toolbar-field-border-color: transparent !important;
+    --toolbar-field-background-color-focus: #e3e7ee !important;
+    --toolbar-field-text-color-focus: #272d37 !important;
+    --toolbar-field-border-color-focus: #2e62c0 !important;
+    --tab-background-color-selected: #eef1f5 !important;
+    --tab-text-color-selected: #272d37 !important;
+    --urlbarview-background-color-selected: #d2d8e2 !important;
+    --urlbarview-text-color-selected: #272d37 !important;
+    --chrome-content-separator-color: #dbe0e8 !important;
+    --tabpanel-background-color: #eef1f5 !important;
+    --focus-outline-color: #2e62c0 !important;
+    --rime-shadow: rgba(54, 61, 74, 0.16) !important;
+  }
+}
+
+/* Shapes, for both variants (Firefox 159 with the Nova design, whose own
+   radii are 24px pills on nearly everything). Calm corners: 8px buttons,
+   10px panels, 9px tabs; only the url bar is a full pill. */
+:root {
+  --toolbarbutton-border-radius: 8px !important;
+  --panel-border-radius: 10px !important;
+  --popup-border-radius: 10px !important;
+  --panel-menuitem-border-radius: 6px !important;
+
+  /* Tabs: rounded pills. The selected one is raised in the base color
+     (--tab-background-color-selected above) with a soft shadow; the others
+     stay flat. Nova's violet-to-orange border on the selected tab goes. */
+  --tab-border-radius: 9px !important;
+  --tab-background-color: transparent !important;
+  --tab-box-shadow-selected: 0 2px 8px var(--rime-shadow) !important;
+  --tab-border-color-selected-leading: transparent !important;
+  --tab-border-color-selected-trailing: transparent !important;
+
+  /* a little air between the (vertical) tabs */
+  --tab-margin-block-vertical: 3px !important;
+}
+
+/* The url bar as a full pill; its results open with the same radius */
+#urlbar {
+  --urlbar-border-radius: calc(var(--urlbar-height) / 2) !important;
+  --urlbarview-border-radius: calc(var(--urlbar-height) / 2) !important;
+}
+
+/* A little more room around the navigation bar */
+#nav-bar { padding-block: 4px !important; }

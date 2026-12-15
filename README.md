@@ -1,6 +1,6 @@
 # dots, w0x7y special
 
-my configs in one repo. [rime](https://github.com/w0x7y/rime) colors in all of them
+my configs in one repo. [rime](https://github.com/w0x7y/rime) colors across every app, with two swappable desktop layouts (`rime` and `minimal`)
 
 ![ghostty running tmux, with nvim beside a shell](tmux/screenshots/tmux.png)
 
@@ -10,10 +10,36 @@ ghostty, tmux and nvim together
 
 ```sh
 git clone https://github.com/w0x7y/w0x7y.dots
-cp -r w0x7y.dots/{nvim,ghostty,tmux,fish} ~/.config/
+cd w0x7y.dots
+just link
 ```
 
-copy only the folders you want. for vis, follow its [install instructions](vis/#install) to set up vis-plug and build the tree-sitter module. each readme lists its dependencies
+`just link` (or `./scripts/layout.sh link`) symlinks the eight layout-managed apps (`hyprland`, `crabshell`, `kitty`, `tmux`, `vis`, `nvim`, `vesktop`, `librewolf`) into `~/.config/` and links `~/.local/bin/dots-layout`.
+
+for `fish` and `ghostty`, copy the folders you want into `~/.config/`. for `vis`, follow its [install instructions](vis/#install) to set up `vis-plug` and build the tree-sitter module. each readme lists its own dependencies.
+
+### switching themes and layouts
+
+the desktop switches along two independent axes: layout (shape, font, blur, animations) and color variant (dark `rime` or light `rime-frost`).
+
+`dots-layout` (or `just` from the repo root) handles layout switching across all eight managed apps and reloads running apps live where possible:
+
+```sh
+dots-layout status             # show active layout per app
+dots-layout use rime           # switch every app to rime
+dots-layout use minimal        # switch every app to minimal
+dots-layout swap kitty minimal # mix and match a single app
+dots-layout pick               # pick a full profile or single app with fzf
+```
+
+| layout | font | look | opacity and motion |
+| --- | --- | --- | --- |
+| `rime` | Maple Mono NF | rounded corners, floating glass islands, pill status bars, icons | 0.62 dark / 0.66 light glass, blur, shadows, spring animations |
+| `minimal` | Terminess Nerd Font Mono | 0px corners, flush opaque top bar, flat square bars, text-only indicators | 0.92 terminal/VSCodium, no blur, shadows, animations or hover highlights |
+
+switching `crabshell` also writes `/var/cache/rime-greeter/layout` (when writable) so the `greetd` login screen matches the active layout automatically.
+
+to flip dark and light (`rime` and `rime-frost`) inside either layout, run `~/.config/hypr/scripts/theme.sh` (or click the theme toggle in the crabshell control center). it updates `~/.local/state/rime/variant` and recolors Hyprland, crabshell, Kitty, Ghostty, tmux, Neovim, vis, LibreWolf, GTK, Qt, btop, fish and the greeter.
 
 ### formatting
 
@@ -28,23 +54,37 @@ for Zed and VSCodium, merge the settings and keybinding overrides into your exis
 
 ### what's in it
 
-~ [nvim](nvim/), neovim with one file per feature, lsp, completion and revo support\
-~ [vis](vis/), vis with tree-sitter, lsp and semantic tokens, manual formatting, git signs and blame, indent guides, oil-style folder editing, cursor shapes by mode and revo\
-~ [ghostty](ghostty/), maple mono and a see-through background\
-~ [tmux](tmux/), a plain bar on top and alt keys that skip the prefix\
-~ [fish](fish/), auto-closing brackets, man pages through bat and only the aliases i use
+~ [hyprland](hyprland/), native Lua Hyprland config split by topic, with `rime` and `minimal` layouts, dark/light switcher and screenshot helper\
+~ [crabshell](crabshell/), two Rust Wayland desktop shells (`rime` frosted glass islands and `minimal` flat text-first bar) with shared IPC and dark/light state\
+~ [crabshell-greeter](crabshell-greeter/), `greetd` Wayland login screen that follows the active `rime`/`minimal` layout and dark/light variant, with a session picker\
+~ [kitty](kitty/), default terminal with auto dark/light themes, 0.62 glass in `rime` and 0.92 in `minimal`\
+~ [ghostty](ghostty/), maple mono and a 0.62 frosted-glass background\
+~ [tmux](tmux/), top bar that swaps between rounded pills (`rime`) and square blocks (`minimal`), plus alt keys that skip the prefix\
+~ [fish](fish/), quiet startup, minimal `~ $` prompt, auto-closing brackets, man pages through bat and only the aliases i use\
+~ [nvim](nvim/), neovim with one file per feature, lsp, completion, revo support and hot-reloaded `rime`/`minimal` layouts\
+~ [vis](vis/), vis with tree-sitter, lsp and semantic tokens, manual formatting, git signs and blame, indent guides, oil-style folder editing, cursor shapes by mode, revo and swappable status-bar layouts\
+~ [vesktop](vesktop/), stripped-down Discord `quickCss.css` with variable-driven `rime` and `minimal` layouts\
+~ [librewolf](librewolf/), Rime and Rime Frost `userChrome.css` with swappable rounded and 0px layouts
 
 ### layout
 
 ```text
-nvim/      neovim
-vis/       vis
-ghostty/   ghostty
-tmux/      tmux
-fish/      fish
-zed/       Zed formatting overrides
-vscodium/  VSCodium formatting overrides
-LICENSE    mit, for everything but the plugins below
+scripts/layout.sh  layout switcher (linked as ~/.local/bin/dots-layout)
+justfile           just wrapper for scripts/layout.sh
+hyprland/          Hyprland Lua config, layouts and theme/screenshot scripts
+crabshell/         rime and minimal Wayland shells in Rust
+crabshell-greeter/ greetd login screen (follows active layout and dark/light variant)
+kitty/             Kitty config, auto themes and layouts
+ghostty/           Ghostty config, themes and premul shader
+tmux/              tmux config, colors and layouts
+fish/              fish shell config, theme and functions
+nvim/              Neovim config and layouts
+vis/               vis config, bundled plugins and layouts
+vesktop/           Vesktop quickCss and layouts
+librewolf/         LibreWolf userChrome and layouts
+zed/               Zed formatting overrides
+vscodium/          VSCodium formatting overrides
+LICENSE            mit, for everything but the plugins below
 ```
 
 vis-lspc, vis-modal, vis-autoclose and vis-colorizer in `vis/plugins/`, and autopair in `fish/`, come from other people and keep their own licenses

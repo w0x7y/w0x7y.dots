@@ -1,0 +1,9 @@
+/* Rime layout: rounded cards, pill controls, 8px gaps, Maple Mono NF */
+:root {
+  --rime-font: 'Maple Mono NF';
+  --rime-radius: 12px;
+  --rime-radius-small: 8px;
+  --rime-radius-pill: 999px;
+  --rime-gap: 8px;
+  --rime-ranb-font-size: 11px;
+}

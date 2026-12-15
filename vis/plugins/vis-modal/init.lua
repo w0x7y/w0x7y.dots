@@ -96,6 +96,9 @@ vis.events.subscribe(vis.events.WIN_STATUS, function(win)
 		if not fill then
 			return { ' ' }
 		end
+		if M.rounded == false then
+			return { ' ', 'back:'..fill }
+		end
 		return { glyph, 'fore:'..fill..(bar and ',back:'..bar or '') }
 	end
 

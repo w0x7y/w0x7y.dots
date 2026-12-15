@@ -1,0 +1,44 @@
+//! Weather through `cx.weather` (Open-Meteo, no key). It is fetched only while
+//! a location is set (not `"UNSET"` or blank) and a context that asked for it
+//! lives, so the radio stays quiet otherwise; the last reply is cached on disk
+//! across restarts.
+
+use crabshell::prelude::*;
+
+pub const UNSET: &str = "UNSET";
+
+/// Returns the trimmed place name to query, or `None` while unset.
+pub fn active_place(raw: &str) -> Option<String> {
+  let trimmed = raw.trim();
+  if trimmed.is_empty() || trimmed.eq_ignore_ascii_case(UNSET) {
+    None
+  } else {
+    Some(trimmed.to_owned())
+  }
+}
+
+/// Normalizes user input before saving it into `weather_location`.
+pub fn normalize_setting(raw: &str) -> String {
+  active_place(raw).unwrap_or_else(|| String::from(UNSET))
+}
+
+/// The forecast for `place`, for as long as `cx` lives.
+#[allow(dead_code)]
+pub fn forecast(cx: &Cx, place: &str) -> ReadSignal<Weather> {
+  cx.weather(Location::Place(place.to_owned()), Units::Metric)
+}
+
+#[allow(dead_code)]
+pub fn describe(c: Condition) -> &'static str {
+  match c {
+    Condition::Clear => "Clear",
+    Condition::PartlyCloudy => "Partly cloudy",
+    Condition::Overcast => "Cloudy",
+    Condition::Fog => "Fog",
+    Condition::Drizzle => "Drizzle",
+    Condition::Rain => "Rain",
+    Condition::Snow => "Snow",
+    Condition::Thunderstorm => "Thunderstorm",
+    _ => "Unknown",
+  }
+}
