@@ -326,7 +326,7 @@ fn toast(cx: &Cx, t: Theme, n: Memo<Notification>) -> Row {
     }
   });
   Row::new()
-    .justify(Justify::Start)
+    .justify(Justify::End)
     .style(Style::new().width(WIDTH))
     .child(frame)
 }

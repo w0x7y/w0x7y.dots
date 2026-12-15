@@ -52,3 +52,4 @@ alias egrep='egrep --color=auto'
 alias rgrep='rg --colors=path:fg:0x7a,0xa4,0xe4 --colors=line:fg:0xbb,0x98,0xd6 --colors=column:fg:0xbb,0x98,0xd6 --colors=match:fg:0xe4,0xd0,0x98'
 
 alias h='eval "$(horse)"'
+alias dots='dots-layout'

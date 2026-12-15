@@ -35,6 +35,7 @@ this replaces your `config.fish` and defines a custom `fish_prompt`
 | `grep`, `egrep` | colored matches |
 | `rgrep` | ripgrep with rime colors. plain `rg` is untouched |
 | `h` | `eval "$(horse)"` |
+| `dots` | `dots-layout` (layout switcher) |
 | `clock` | tty-clock in rime blue |
 | `pipes` | pipes.sh with rounded pipes |
 | `sl` | sl, small and interruptible with ctrl+c |
