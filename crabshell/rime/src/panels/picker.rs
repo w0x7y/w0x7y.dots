@@ -22,7 +22,7 @@ const SLANTED: WallPickerStyle = WallPickerStyle {
 fn slanted_style(pal: Palette, solid: bool, base: WallPickerStyle) -> WallPickerStyle {
   let ms = |d: u32| if solid { 0 } else { d };
   WallPickerStyle {
-    backdrop: pal.base.with_alpha(if pal.dark { 0.35 } else { 0.25 }),
+    backdrop: Color::rgba(0, 0, 0, 0),
     placeholder: pal.base,
     dim: if pal.dark {
       Color::rgba(0, 0, 0, 140)

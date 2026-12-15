@@ -3,12 +3,11 @@
 use crabshell::prelude::*;
 
 use crate::components::{Panels, screen_size};
-use crate::theme::{self, Theme};
+use crate::theme;
 use crate::ui::{Panel, Ui};
 
 pub fn catcher(cx: &Cx, output: &Output, _panels: Panels) {
-  let (t, ui) = (Theme::get(cx), Ui::get(cx));
-  let dim = move || ui.is_open(Panel::Launcher) || ui.is_open(Panel::Switcher) || ui.is_open(Panel::Picker);
+  let ui = Ui::get(cx);
   let visible = move || !ui.is_open(Panel::None);
   let size = screen_size(cx, output);
   let output = output.clone();
@@ -30,11 +29,7 @@ pub fn catcher(cx: &Cx, output: &Output, _panels: Panels) {
             Style::new()
               .width(size.get().0)
               .height(size.get().1)
-              .background(if dim() {
-                t.pal.get().scrim
-              } else {
-                Color::rgba(0, 0, 0, 0)
-              })
+              .background(Color::rgba(0, 0, 0, 0))
           }),
         )
         .cursor(CursorShape::Default)

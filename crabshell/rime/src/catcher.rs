@@ -1,9 +1,9 @@
 //! While a panel is open: a transparent full-screen surface that catches clicks
-//! outside it and closes it (sway has no focus-grab protocol), dims the whole
-//! screen behind the launcher, and draws the panels' shadows (unblurred, so
-//! they stay soft). Panels sit on the overlay layer, this on the top layer.
-//! Clicks are caught everywhere behind the launcher, else only below the bar so
-//! the islands stay clickable, and not at all while a panel is closing.
+//! outside it and closes it (sway has no focus-grab protocol), and draws the
+//! panels' shadows (unblurred, so they stay soft). Panels sit on the overlay
+//! layer, this on the top layer. Clicks are caught everywhere behind the
+//! launcher, else only below the bar so the islands stay clickable, and not at
+//! all while a panel is closing.
 
 use crabshell::prelude::*;
 
@@ -13,17 +13,7 @@ use crate::ui::{Panel, Ui};
 
 pub fn catcher(cx: &Cx, output: &Output, panels: Panels) {
   let (t, ui) = (Theme::get(cx), Ui::get(cx));
-  let scrim = cx.animate(
-    move || {
-      if ui.is_open(Panel::Launcher) || ui.is_open(Panel::Switcher) || ui.is_open(Panel::Picker) {
-        1.0
-      } else {
-        0.0
-      }
-    },
-    move || t.ease(220),
-  );
-  let visible = move || !ui.is_open(Panel::None) || panels.animating() || scrim.get() > 0.01;
+  let visible = move || !ui.is_open(Panel::None) || panels.animating();
   let size = screen_size(cx, output);
   let output = output.clone();
   cx.lazy_window(visible, move |_| {
@@ -75,7 +65,6 @@ pub fn catcher(cx: &Cx, output: &Output, panels: Panels) {
         Button::new(
           Stack::new()
             .style(move || Style::new().width(size.get().0).height(size.get().1))
-            .child(Row::new().style(move || Style::new().background(t.pal.get().scrim).opacity(scrim.get())))
             .child(shadows),
         )
         .cursor(CursorShape::Default)

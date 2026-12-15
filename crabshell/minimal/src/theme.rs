@@ -46,11 +46,6 @@ pub struct Palette {
   pub track: Color,
   pub accent_soft: Color,
   pub on_accent: Color,
-  pub scrim: Color,
-}
-
-const fn rgba(r: u8, g: u8, b: u8, a: f32) -> Color {
-  Color::rgb(r, g, b).with_alpha(a)
 }
 
 impl Palette {
@@ -91,11 +86,6 @@ impl Palette {
       track: overlay,
       accent_soft: pick("#2c384b", "#d7e2f4"),
       on_accent: mantle,
-      scrim: if dark {
-        rgba(10, 12, 15, 0.45)
-      } else {
-        rgba(24, 28, 35, 0.18)
-      },
     }
   }
 }

@@ -48,7 +48,6 @@ pub struct Palette {
   pub track: Color,
   pub accent_soft: Color,
   pub on_accent: Color,
-  pub scrim: Color,
 }
 
 const fn rgba(r: u8, g: u8, b: u8, a: f32) -> Color {
@@ -126,11 +125,6 @@ impl Palette {
       },
       accent_soft: blue.with_alpha(if dark { 0.16 } else { 0.13 }),
       on_accent: pick("#1d2026", "#f7f8fa"),
-      scrim: if dark {
-        rgba(10, 12, 15, 0.35)
-      } else {
-        rgba(24, 28, 35, 0.12)
-      },
     }
   }
 }

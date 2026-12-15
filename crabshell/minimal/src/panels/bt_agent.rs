@@ -62,7 +62,6 @@ pub fn bt_agent(cx: &Cx, output: &Output) {
 }
 
 fn scrim_surface(cx: &Cx, output: &Output) -> PanelWindow {
-  let t = Theme::get(cx);
   let size = screen_size(cx, output);
   PanelWindow::new(output)
     .anchors(Edge::Top | Edge::Bottom | Edge::Left | Edge::Right)
@@ -74,7 +73,7 @@ fn scrim_surface(cx: &Cx, output: &Output) -> PanelWindow {
       Style::new()
         .width(size.get().0)
         .height(size.get().1)
-        .background(t.pal.get().scrim)
+        .background(Color::rgba(0, 0, 0, 0))
     }))
 }
 

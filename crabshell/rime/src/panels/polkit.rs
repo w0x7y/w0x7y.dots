@@ -114,12 +114,7 @@ fn scrim_surface(cx: &Cx, output: &Output, card_rect: Signal<Rect>) -> PanelWind
     .keyboard_focus(KeyboardFocus::None)
     .child(
       Stack::new()
-        .style(move || {
-          Style::new()
-            .width(size.get().0)
-            .height(size.get().1)
-            .background(t.pal.get().scrim)
-        })
+        .style(move || Style::new().width(size.get().0).height(size.get().1))
         .child(panel_shadow(
           t,
           move || {
