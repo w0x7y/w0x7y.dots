@@ -176,7 +176,7 @@ pub fn bar(cx: &Cx, output: &Output) -> PanelWindow {
   .cursor(CursorShape::Pointer)
   .on_click(move |_| ui.toggle(Panel::Dash));
 
-  // ---- right: tray + kbd + net + vol (no inner capsules) ----
+  // ---- right: tray + kbd + net + vol (+ bat on laptops) ----
   let tray_row = tray(cx, t, strip_h);
   let kbd = s.kbd;
   let kbd_btn = Button::new(label(
@@ -189,6 +189,7 @@ pub fn bar(cx: &Cx, output: &Output) -> PanelWindow {
 
   let net = s.net;
   let audio = s.audio;
+  let bat = s.battery;
   let cc_btn = Button::new(
     Row::new()
       .gap(14)
@@ -220,7 +221,31 @@ pub fn bar(cx: &Cx, output: &Output) -> PanelWindow {
           let c = if audio.muted.get() { p().comment } else { p().fg };
           text_style(t, theme::FONT_SIZE, c)
         },
-      )),
+      ))
+      .child_when(
+        move || bat.available.get(),
+        move |_cx| {
+          label(
+            move || {
+              if bat.charging.get() {
+                format!("CHG {}%", bat.percent.get())
+              } else {
+                format!("BAT {}%", bat.percent.get())
+              }
+            },
+            move || {
+              let c = if bat.low.get() {
+                p().red
+              } else if bat.charging.get() {
+                p().green
+              } else {
+                p().fg
+              };
+              text_style(t, theme::FONT_SIZE, c)
+            },
+          )
+        },
+      ),
   )
   .style(Style::new().height(strip_h).padding(0, 14).radius(0.0))
   .cursor(CursorShape::Pointer)

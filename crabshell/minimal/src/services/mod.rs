@@ -2,6 +2,7 @@
 //! singleton. Made once in the root closure and shared: `Services::get(cx)`.
 
 pub mod audio;
+pub mod battery;
 pub mod bt;
 pub mod kbd;
 pub mod net;
@@ -19,6 +20,7 @@ pub const KELVIN: u32 = 4500;
 #[derive(Clone, Copy)]
 pub struct Services {
   pub audio: audio::Audio,
+  pub battery: battery::Battery,
   pub bt: bt::Bt,
   pub kbd: kbd::Kbd,
   pub net: net::Net,
@@ -35,6 +37,7 @@ impl Services {
   pub fn provide(cx: &Cx) -> Services {
     let services = Services {
       audio: audio::Audio::new(cx),
+      battery: battery::Battery::new(cx),
       bt: bt::Bt::new(cx),
       kbd: kbd::Kbd::new(cx),
       net: net::Net::new(cx),

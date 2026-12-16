@@ -1,4 +1,4 @@
-//! cpu / mem / bat / temp rings, sampled only while the dashboard is open.
+//! cpu / mem / temp / disk rings, sampled only while the dashboard is open.
 
 use std::time::Duration;
 
@@ -6,11 +6,10 @@ use crabshell::prelude::*;
 
 use super::card::{PAD_X, dash_card};
 use crate::components::{Shell, boxed, glyph, label, text_style};
-use crate::services::Services;
 use crate::theme::{self, Palette, Theme};
 
 pub fn card(cx: &Cx, shell: Shell, order: u32, width: f32) -> Column {
-  let (t, bat) = (Theme::get(cx), Services::get(cx).battery);
+  let t = Theme::get(cx);
   let stats = cx.system_stats(Duration::from_secs(2));
   let cpu = cx.memo(move || stats.with(|s| s.cpu));
   let mem = cx.memo(move || {
@@ -32,10 +31,19 @@ pub fn card(cx: &Cx, shell: Shell, order: u32, width: f32) -> Column {
       cpu_sensor.or(s.temperatures.first()).map_or(0.0, |t| t.celsius)
     })
   });
-  let cell = move || {
-    let n = if bat.available.get() { 4.0 } else { 3.0 };
-    (width - 2.0 * PAD_X as f32 - 8.0 * (n - 1.0)) / n
-  };
+  let disk = cx.memo(move || {
+    stats.with(|s| {
+      let root = s.disks.iter().find(|d| d.mount_point == "/").or(s.disks.first());
+      root.map_or(0.0, |d| {
+        if d.total > 0 {
+          1.0 - d.available as f32 / d.total as f32
+        } else {
+          0.0
+        }
+      })
+    })
+  });
+  let cell = (width - 2.0 * PAD_X as f32 - 8.0 * 3.0) / 4.0;
   let rings = Row::new()
     .gap(8)
     .child(ring(
@@ -58,21 +66,6 @@ pub fn card(cx: &Cx, shell: Shell, order: u32, width: f32) -> Column {
       || 0xF035B,
       "mem",
     ))
-    .child_when(
-      move || bat.available.get(),
-      move |cx| {
-        ring(
-          cx,
-          shell,
-          cell,
-          move || bat.percent.get() as f32 / 100.0,
-          move |p| if bat.low.get() { p.red } else { p.green },
-          move || format!("{}%", bat.percent.get()),
-          move || bat.glyph(),
-          "bat",
-        )
-      },
-    )
     .child(ring(
       cx,
       shell,
@@ -82,6 +75,16 @@ pub fn card(cx: &Cx, shell: Shell, order: u32, width: f32) -> Column {
       move || format!("{}°", temp.get().round()),
       || 0xF050F,
       "temp",
+    ))
+    .child(ring(
+      cx,
+      shell,
+      cell,
+      move || disk.get(),
+      |p| p.cyan,
+      move || format!("{}%", (disk.get() * 100.0).round()),
+      || 0xF02CA,
+      "disk",
     ));
   let content = Column::new()
     .gap(10)
@@ -101,7 +104,7 @@ pub fn card(cx: &Cx, shell: Shell, order: u32, width: f32) -> Column {
 fn ring(
   cx: &Cx,
   shell: Shell,
-  width: impl Fn() -> f32 + 'static,
+  width: f32,
   value: impl Fn() -> f32 + 'static,
   color: impl Fn(&Palette) -> Color + 'static,
   text: impl Fn() -> String + 'static,
@@ -138,7 +141,7 @@ fn ring(
   .style(Style::new().width(62.0).height(62.0));
   Column::new()
     .align(Align::Center)
-    .style(move || Style::new().width(width()))
+    .style(Style::new().width(width))
     .child(
       Stack::new()
         .child(dial)
