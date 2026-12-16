@@ -1,5 +1,5 @@
 //! Native wallpaper service: draws the desktop wallpaper on Layer::Background
-//! per output, manages the ~/.config/hypr/wallpaper symlink, dark/light variant
+//! per output, manages the compositor wallpaper symlink, dark/light variant
 //! twin matching, and renders original files losslessly (avoiding JPEG color
 //! shifts against the solid mantle bar).
 
@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 
 use crabshell::prelude::*;
 
+use crate::services::session;
 use crate::theme::{Theme, home, state_dir};
 
 #[derive(Clone, Copy)]
@@ -31,7 +32,11 @@ fn in_theme_dir(path: &Path) -> bool {
 }
 
 fn wall_link() -> PathBuf {
-  home().join(".config/hypr/wallpaper")
+  home().join(if session::is_sway() {
+    ".config/sway/wallpaper"
+  } else {
+    ".config/hypr/wallpaper"
+  })
 }
 
 fn is_image(path: &Path) -> bool {

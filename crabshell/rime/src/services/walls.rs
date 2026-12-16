@@ -11,6 +11,7 @@ use std::time::UNIX_EPOCH;
 
 use crabshell::prelude::*;
 
+use crate::services::{Compositor, compositor};
 use crate::theme::{Theme, home, state_dir};
 
 const CACHE_SCRIPT: &str = r#"
@@ -63,7 +64,10 @@ fn in_theme_dir(path: &Path) -> bool {
 }
 
 fn wall_link() -> PathBuf {
-  home().join(".config/hypr/wallpaper")
+  match compositor() {
+    Compositor::Sway => home().join(".config/sway/wallpaper"),
+    Compositor::Hyprland => home().join(".config/hypr/wallpaper"),
+  }
 }
 
 fn cache_root() -> PathBuf {

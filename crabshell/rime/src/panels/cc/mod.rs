@@ -698,6 +698,7 @@ fn sliders(cx: &Cx, drawer: Signal<Drawer>, max_drawer_h: Memo<f32>) -> Column {
         ),
     );
 
+  let light = s.brightness;
   Column::new()
     .gap(14)
     .style(move || {
@@ -722,6 +723,26 @@ fn sliders(cx: &Cx, drawer: Signal<Drawer>, max_drawer_h: Memo<f32>) -> Column {
             .child(mixer_btn),
         )
         .child(audio_slot),
+    )
+    .child_when(
+      move || light.available.get(),
+      move |cx| {
+        let brightness = ValueSlider {
+          value: Rc::new(move || light.percent.get() as f32),
+          dim: Rc::new(|| false),
+          moved: Rc::new(move |cx, v| light.set_percent(cx, v)),
+        };
+        Row::new()
+          .gap(6)
+          .align(Align::Center)
+          .child(Column::new().style(Style::new().grow(1.0)).child(slider_row(
+            cx,
+            move || light.glyph(),
+            brightness,
+            None,
+          )))
+          .child(Row::new().style(Style::new().width(24.0).shrink(0.0)))
+      },
     )
 }
 

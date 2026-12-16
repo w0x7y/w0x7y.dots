@@ -6,13 +6,18 @@ DOTS="$(cd "$(dirname "$SCRIPT_PATH")/.." && pwd)"
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}/dots-layout"
 CRABSHELL="$(command -v crabshell 2>/dev/null || printf '%s/.cargo/bin/crabshell' "$HOME")"
-APPS=(hyprland crabshell kitty tmux vis nvim vesktop librewolf)
+APPS=(hyprland sway crabshell kitty tmux vis nvim vesktop librewolf)
 STATIC_APPS=(fish ghostty crabshell-greeter)
+
+is_sway() {
+  [ -n "${SWAYSOCK:-}" ] || { [ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && [ -d "$CFG/sway" ]; }
+}
 
 list_app() {
   local f d
   case "$1" in
     hyprland)  for f in "$DOTS/hyprland/layouts"/*.lua; do [ -f "$f" ] && basename "$f" .lua; done ;;
+    sway)      for f in "$DOTS/sway/layouts"/*.conf; do [ -f "$f" ] && basename "$f" .conf; done ;;
     crabshell) for d in "$DOTS/crabshell"/*/; do [ -f "${d}Cargo.toml" ] && basename "$d"; done ;;
     kitty)     for f in "$DOTS/kitty/layouts"/*.conf; do [ -f "$f" ] && basename "$f" .conf; done ;;
     tmux)      for f in "$DOTS/tmux/layouts"/*.conf; do [ -f "$f" ] && basename "$f" .conf; done ;;
@@ -28,6 +33,7 @@ has_layout() {
   local app="$1" name="$2"
   case "$app" in
     hyprland)  [ -f "$DOTS/hyprland/layouts/$name.lua" ] ;;
+    sway)      [ -f "$DOTS/sway/layouts/$name.conf" ] ;;
     crabshell) [ -f "$DOTS/crabshell/$name/Cargo.toml" ] ;;
     kitty)     [ -f "$DOTS/kitty/layouts/$name.conf" ] ;;
     tmux)      [ -f "$DOTS/tmux/layouts/$name.conf" ] ;;
@@ -116,6 +122,11 @@ link_app() {
       [ -n "$saved_wall" ] && ln -sfn "$saved_wall" "$cfg_dir/wallpaper"
       [ -e "$cfg_dir/layout.lua" ] || ln -sfn "layouts/rime.lua" "$cfg_dir/layout.lua"
       ;;
+    sway)
+      mkdir -p "$CFG/sway"
+      [ -e "$DOTS/sway/layouts" ] && link_entry "$DOTS/sway/layouts" "$CFG/sway/layouts"
+      [ -e "$CFG/sway/layout.conf" ] || ln -sfn "layouts/rime.conf" "$CFG/sway/layout.conf"
+      ;;
     crabshell)
       if [ ! -f "$STATE/crabshell" ] && [ -f "$DOTS/crabshell/rime/Cargo.toml" ]; then
         mkdir -p "$STATE"
@@ -198,6 +209,9 @@ link_static() {
       done
       ;;
     crabshell-greeter)
+      if is_sway && [ -d "$CFG/crabshell-greeter" ] && [ ! -L "$CFG/crabshell-greeter" ]; then
+        return 0
+      fi
       link_entry "$DOTS/crabshell-greeter" "$CFG/crabshell-greeter"
       ;;
   esac
@@ -206,6 +220,8 @@ link_static() {
 cmd_link() {
   local app
   for app in "${APPS[@]}"; do
+    if [ "$app" = "hyprland" ] && is_sway; then continue; fi
+    if [ "$app" = "sway" ] && ! is_sway; then continue; fi
     link_app "$app"
     echo "Linked $app"
   done
@@ -237,6 +253,11 @@ cmd_swap() {
       [ -e "$CFG/hypr/layouts" ] || link_app hyprland
       ln -sfn "layouts/$name.lua" "$CFG/hypr/layout.lua"
       hyprctl reload >/dev/null 2>&1 || true
+      ;;
+    sway)
+      [ -e "$CFG/sway/layouts" ] || link_app sway
+      ln -sfn "layouts/$name.conf" "$CFG/sway/layout.conf"
+      swaymsg -q reload >/dev/null 2>&1 || true
       ;;
     crabshell)
       if [ ! -x "$CRABSHELL" ]; then
@@ -294,6 +315,9 @@ cmd_use() {
   fi
 
   for app in "${APPS[@]}"; do
+    if [ "$app" = "hyprland" ] && is_sway; then continue; fi
+    if [ "$app" = "sway" ] && ! is_sway; then continue; fi
+    if [ "$app" = "vesktop" ] && [ ! -d "$CFG/vesktop/settings" ]; then continue; fi
     if has_layout "$app" "$name"; then
       cmd_swap "$app" "$name"
       matched=1
@@ -309,6 +333,7 @@ cmd_use() {
 active_layout() {
   case "$1" in
     hyprland)  [ -L "$CFG/hypr/layout.lua" ] && basename "$(readlink "$CFG/hypr/layout.lua")" .lua || echo "(not linked)" ;;
+    sway)      [ -L "$CFG/sway/layout.conf" ] && basename "$(readlink "$CFG/sway/layout.conf")" .conf || echo "(not linked)" ;;
     crabshell) [ -f "$STATE/crabshell" ] && cat "$STATE/crabshell" || echo "(unknown)" ;;
     kitty)     [ -L "$CFG/kitty/layout.conf" ] && basename "$(readlink "$CFG/kitty/layout.conf")" .conf || echo "(not linked)" ;;
     tmux)      [ -L "$CFG/tmux/layout.conf" ] && basename "$(readlink "$CFG/tmux/layout.conf")" .conf || echo "(not linked)" ;;

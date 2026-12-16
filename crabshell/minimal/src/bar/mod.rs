@@ -7,7 +7,7 @@ use std::rc::Rc;
 use crabshell::prelude::*;
 
 use crate::components::{label, text_style};
-use crate::services::Services;
+use crate::services::{Services, session};
 use crate::theme::{self, Theme};
 use crate::ui::{Panel, Ui};
 
@@ -32,8 +32,13 @@ fn tray_label(item: &TrayItem) -> String {
   }
 }
 
-fn ws_num(w: &HyprlandWorkspace) -> Option<u32> {
+fn hypr_ws_num(w: &HyprlandWorkspace) -> Option<u32> {
   w.number().map(|n| n as u32)
+}
+
+fn sway_ws_num(name: &str) -> Option<u32> {
+  let end = name.find(|c: char| !c.is_ascii_digit()).unwrap_or(name.len());
+  name[..end].parse::<u32>().ok().filter(|&n| n > 0)
 }
 
 pub fn bar(cx: &Cx, output: &Output) -> PanelWindow {
@@ -75,17 +80,31 @@ pub fn bar(cx: &Cx, output: &Output) -> PanelWindow {
   .on_middle_click(toggle_dnd);
 
   // ---- left: full-height flush workspaces ----
-  let workspaces = cx.hyprland().workspaces();
-  let occupied_nums = cx.memo(move || {
-    workspaces.with(|all| {
-      all
-        .iter()
-        .filter(|w| w.windows > 0)
-        .filter_map(ws_num)
-        .collect::<Vec<_>>()
-    })
-  });
-  let focused = cx.memo(move || workspaces.with(|all| all.iter().find(|w| w.focused).and_then(ws_num)));
+  let (occupied_nums, focused) = if session::is_sway() {
+    let sway = cx.sway();
+    let workspaces = sway.workspaces();
+    let occupied = sway.occupied_workspaces();
+    let occupied_nums = cx.memo(move || {
+      occupied.with(|all| all.iter().filter_map(|name| sway_ws_num(name)).collect::<Vec<_>>())
+    });
+    let focused = cx.memo(move || {
+      workspaces.with(|all| all.iter().find(|w| w.focused).and_then(|w| sway_ws_num(&w.name)))
+    });
+    (occupied_nums, focused)
+  } else {
+    let workspaces = cx.hyprland().workspaces();
+    let occupied_nums = cx.memo(move || {
+      workspaces.with(|all| {
+        all
+          .iter()
+          .filter(|w| w.windows > 0)
+          .filter_map(hypr_ws_num)
+          .collect::<Vec<_>>()
+      })
+    });
+    let focused = cx.memo(move || workspaces.with(|all| all.iter().find(|w| w.focused).and_then(hypr_ws_num)));
+    (occupied_nums, focused)
+  };
   let count = cx.memo(move || {
     occupied_nums
       .with(|n| n.iter().copied().max().unwrap_or(0))
@@ -128,7 +147,13 @@ pub fn bar(cx: &Cx, output: &Output) -> PanelWindow {
           .background(bg)
       })
       .cursor(CursorShape::Pointer)
-      .on_click(move |cx| cx.hyprland().focus_workspace(&num.to_string()))
+      .on_click(move |cx| {
+        if session::is_sway() {
+          cx.sway().dispatch(&format!("workspace number {num}"));
+        } else {
+          cx.hyprland().focus_workspace(&num.to_string());
+        }
+      })
     },
   );
 

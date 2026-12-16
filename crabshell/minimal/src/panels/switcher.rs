@@ -5,6 +5,7 @@
 use crabshell::prelude::*;
 
 use crate::components::{label, surface, text_style};
+use crate::services::{kbd::json_str, session};
 use crate::theme::{self, Theme};
 use crate::ui::{Panel, Ui};
 
@@ -32,8 +33,26 @@ fn truncate_app(name: &str, max_chars: usize) -> String {
   out
 }
 
+fn binding_step(json: &str) -> Option<isize> {
+  if json_str(json, "change").as_deref() != Some("run") {
+    return None;
+  }
+  match json_str(json, "command").as_deref()? {
+    "nop rime-tab next" => Some(1),
+    "nop rime-tab prev" => Some(-1),
+    _ => None,
+  }
+}
+
 pub fn provide(cx: &Cx) {
   let (ui, ws) = (Ui::get(cx), cx.window_switcher());
+  if session::is_sway() {
+    cx.sway().on_event(&[SwayEventKind::Binding], move |ev| {
+      if let Some(dir) = binding_step(&ev.data) {
+        ws.step(dir);
+      }
+    });
+  }
   let open = ws.open();
   cx.effect(move || {
     if open.get() {

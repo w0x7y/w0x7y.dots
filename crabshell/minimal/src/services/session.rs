@@ -2,12 +2,26 @@ use crabshell::prelude::*;
 
 use crate::theme::home;
 
+/// True when running under Sway rather than Hyprland.
+pub fn is_sway() -> bool {
+  std::env::var_os("SWAYSOCK").is_some_and(|v| !v.is_empty())
+    && std::env::var_os("HYPRLAND_INSTANCE_SIGNATURE").is_none_or(|v| v.is_empty())
+}
+
 pub fn scripts() -> std::path::PathBuf {
-  home().join(".config/hypr/scripts")
+  home().join(if is_sway() {
+    ".config/sway/scripts"
+  } else {
+    ".config/hypr/scripts"
+  })
 }
 
 pub fn logout(cx: &Cx) {
-  cx.hyprland().exit();
+  if is_sway() {
+    cx.sway().dispatch("exit");
+  } else {
+    cx.hyprland().exit();
+  }
 }
 
 pub fn reboot(cx: &Cx) {
