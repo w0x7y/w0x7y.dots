@@ -259,7 +259,10 @@ cmd_swap() {
       [ -e "$CFG/tmux/layouts" ] || link_app tmux
       ln -sfn "layouts/$name.conf" "$CFG/tmux/layout.conf"
       for sock in "${TMUX_TMPDIR:-/tmp}/tmux-$(id -u)"/*; do
-        [ -S "$sock" ] && tmux -S "$sock" source-file "$CFG/tmux/layout.conf" 2>/dev/null || true
+        if [ -S "$sock" ]; then
+          [ -e "$CFG/tmux/colors.conf" ] && tmux -S "$sock" source-file "$CFG/tmux/colors.conf" 2>/dev/null || true
+          tmux -S "$sock" source-file "$CFG/tmux/layout.conf" 2>/dev/null || true
+        fi
       done
       ;;
     vis)

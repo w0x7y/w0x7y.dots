@@ -86,7 +86,7 @@ snippets stay out of the menu. type `@` before a word, like `@for`, to list only
 `lua/config/options.lua` and `lua/plugins/ui.lua` read `lua/layout.lua` (symlinked to `lua/layouts/rime.lua` or `lua/layouts/minimal.lua`). running `dots-layout swap nvim <rime|minimal>` flips the symlink and triggers `v:lua.dots_reload_layout()` on every running Neovim socket:
 
 ~ `rime`: `rounded` float borders, rounded lualine pills, Nerd Font icons on\
-~ `minimal`: `single` float borders, flat square lualine blocks, icons off
+~ `minimal`: `single` float borders, one continuous flush status bar with a mode-colored block, icons off
 
 ### what's in it
 
@@ -134,7 +134,7 @@ lua/config/lsp.lua          gd on every lsp
 lua/config/lazy.lua         lazy.nvim bootstrap
 lua/config/revo.lua         revo filetype, lsp and parser
 lua/layouts/rime.lua        rounded borders, pills and icons
-lua/layouts/minimal.lua     single borders, flat blocks and no icons
+lua/layouts/minimal.lua     single borders, continuous flush bar and no icons
 lua/plugins/colorscheme.lua rime
 lua/plugins/treesitter.lua  treesitter and its parsers
 lua/plugins/lsp.lua         mason, lspconfig, lazydev

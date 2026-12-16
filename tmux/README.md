@@ -50,7 +50,7 @@ the mouse is off, so `prefix [` scrolls back. copy mode uses vi keys
 `tmux.conf` sources `~/.config/tmux/layout.conf` at the end. swap live across every running tmux server with `dots-layout swap tmux <rime|minimal>`:
 
 ~ `rime`: rounded pill tabs, `󰊓` zoom icon, rounded popup and menu borders\
-~ `minimal`: flat square window blocks, `[Z]` text zoom marker, single-line popup and menu borders
+~ `minimal`: one continuous flush squared top bar, `[Z]` text zoom marker, single-line popup and menu borders
 
 ### what's in it
 
@@ -70,7 +70,7 @@ the mouse is off, so `prefix [` scrolls back. copy mode uses vi keys
 ```text
 tmux.conf               options, keys, default bar shape, sources layout.conf
 layouts/rime.conf       rounded pills, nerd font zoom icon, rounded borders
-layouts/minimal.conf    flat square blocks, [Z] zoom marker, single borders
+layouts/minimal.conf    continuous flush top bar, [Z] zoom marker, single borders
 colors.conf             a link to the variant in use
 colors-rime.conf        rime: its port, then the bar's colors
 colors-rime-frost.conf  rime-frost: its port, then the bar's colors

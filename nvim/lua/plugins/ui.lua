@@ -70,11 +70,14 @@ local MODE_KIND = {
 -- The colors are fixed when this runs, so the ColorScheme autocmd runs it again
 local function statusline()
   local p = pill_colors()
+  local layout = load_layout()
+  local use_pills = layout.pills ~= false
+  local use_icons = layout.icons ~= false
   -- nvim lays the line's groups over StatusLine, whose fill would show through them
   local base = vim.api.nvim_get_hl(0, { name = "StatusLine", link = false })
-  base.bg = nil
+  base.bg = use_pills and nil or p.fill
   vim.api.nvim_set_hl(0, "StatusLine", base)
-  local bar = { fg = p.text, bg = "NONE" } -- the terminal shows through
+  local bar = { fg = p.text, bg = use_pills and "NONE" or p.fill }
   local fill = { fg = p.text, bg = p.fill }
   -- Draws nothing: lualine joins two touching pills into one, so this goes between them
   local split = {
@@ -84,25 +87,23 @@ local function statusline()
     draw_empty = true,
     padding = 0,
   }
-  local layout = load_layout()
-  local use_pills = layout.pills ~= false
-  local use_icons = layout.icons ~= false
-  -- Each component its own pill (or flat square block in minimal):
+  -- Each component its own pill in rime, or flush on one continuous bar in minimal:
   -- A pill whose component is empty goes away with its caps and space
   local function pills(...)
-    local section = { split }
+    local section = use_pills and { split } or {}
     for _, component in ipairs({ ... }) do
       component = type(component) == "table" and component or { component }
       component.color = component.color or fill
       if use_pills then
         component.padding = 0
         component.separator = { left = CAP_LEFT, right = CAP_RIGHT .. " " }
+        table.insert(section, component)
+        table.insert(section, split)
       else
         component.padding = 1
-        component.separator = { left = "", right = " " }
+        component.separator = ""
+        table.insert(section, component)
       end
-      table.insert(section, component)
-      table.insert(section, split)
     end
     return section
   end

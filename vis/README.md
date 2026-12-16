@@ -61,7 +61,7 @@ menus open on the bottom line, `esc esc` or `<C-c>` closes them\
 `visrc.lua` loads `layout.lua` (symlinked to `layouts/rime.lua` or `layouts/minimal.lua`) and sets `vis-modal`'s `rounded` flag. swap with `dots-layout swap vis <rime|minimal>` (takes effect on next launch):
 
 ~ `rime`: rounded pill caps on the status line\
-~ `minimal`: flat square blocks on the status line
+~ `minimal`: one continuous flush status bar with a mode-colored block
 
 ### what's in it
 
@@ -82,7 +82,7 @@ menus open on the bottom line, `esc esc` or `<C-c>` closes them\
 
 what each layer adds: tree-sitter colors types, fields and parameter declarations, and clangd's semantic tokens mark macros, every use of a parameter and enum members
 
-the status line: mode, file, the cursor line's problem, the file's totals and line:col, each a rounded pill (or flat square block in `minimal`) on the editor's background, the mode in blue
+the status line: mode, file, the cursor line's problem, the file's totals and line:col, each a rounded pill in `rime` or flush on one continuous bar in `minimal`, the mode colored by mode
 
 ```text
  NORMAL  open.lua  warning: Undefined global `nme`.    W1 H4  9:3
@@ -97,7 +97,7 @@ rime-frost, with vis-colorizer showing its palette in color
 ```text
 visrc.lua               options, layout loader, plugins and keys
 layouts/rime.lua        rounded status-line pills
-layouts/minimal.lua     flat square status-line blocks
+layouts/minimal.lua     continuous flush status bar
 config/lsp.lua          language servers and lsp keys
 config/format.lua       manual formatting with vis-format
 config/diagnostics.lua  diagnostics on the status line and after their line

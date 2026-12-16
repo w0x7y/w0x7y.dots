@@ -103,7 +103,18 @@ vis.events.subscribe(vis.events.WIN_STATUS, function(win)
 	end
 
 	-- Adds a pill to runs, a list of { text, style }: a cap, the parts, a cap and a space
+	-- When M.rounded == false (minimal), segments sit flush on one continuous bar
 	local function pill(runs, parts)
+		if M.rounded == false then
+			local first_bg = back(parts[1][2] or colors.INVERTED)
+			local last_bg = back(parts[#parts][2] or colors.INVERTED)
+			runs[#runs + 1] = { ' ', first_bg and ('back:'..first_bg) or colors.INVERTED }
+			for _, part in ipairs(parts) do
+				runs[#runs + 1] = { part[1], part[2] or colors.INVERTED }
+			end
+			runs[#runs + 1] = { ' ', last_bg and ('back:'..last_bg) or colors.INVERTED }
+			return
+		end
 		runs[#runs + 1] = cap(CAP_LEFT, parts[1][2])
 		for _, part in ipairs(parts) do
 			runs[#runs + 1] = { part[1], part[2] or colors.INVERTED }
@@ -126,10 +137,11 @@ vis.events.subscribe(vis.events.WIN_STATUS, function(win)
 
 	-- win:status puts at least a space between the sides
 	local room = win.width - width(text_of(left)) - width(text_of(right)) - 1
+	local pad = M.rounded == false and 2 or 3 -- padding/caps (and trailing gap in rime)
 	for _, fn in ipairs(M.left) do
 		local parts = fn(win)
 		if parts and #parts > 0 then
-			local fits, rest = {}, room - 3 -- the caps and the space
+			local fits, rest = {}, room - pad
 			for _, part in ipairs(parts) do
 				local text = part[1]
 				if width(text) > rest then
@@ -159,6 +171,12 @@ vis.events.subscribe(vis.events.WIN_STATUS, function(win)
 				end
 			end
 			x = x + w
+		end
+	end
+	if M.rounded == false then
+		style.define(win, MODAL_STYLE, colors.INVERTED)
+		for i = 0, win.width - 1 do
+			win:style_pos(MODAL_STYLE, i, win.height - 1)
 		end
 	end
 	paint(left, 0)

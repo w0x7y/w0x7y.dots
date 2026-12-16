@@ -53,7 +53,10 @@ hyprctl reload >/dev/null 2>&1
 
 pkill -USR2 -x btop 2>/dev/null
 for sock in "${TMUX_TMPDIR:-/tmp}/tmux-$(id -u)"/*; do
-    [ -S "$sock" ] && tmux -S "$sock" source-file "$cfg/tmux/colors.conf" 2>/dev/null
+    if [ -S "$sock" ]; then
+        tmux -S "$sock" source-file "$cfg/tmux/colors.conf" 2>/dev/null
+        tmux -S "$sock" source-file -q "$cfg/tmux/layout.conf" 2>/dev/null
+    fi
 done
 command -v fish >/dev/null 2>&1 && fish -c "set -U rime_color_theme $tone" 2>/dev/null
 for sock in "${XDG_RUNTIME_DIR:-/tmp}"/nvim.*; do
