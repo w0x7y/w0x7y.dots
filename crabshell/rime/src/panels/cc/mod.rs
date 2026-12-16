@@ -13,7 +13,7 @@ use std::time::Duration;
 use crabshell::prelude::*;
 
 use crate::components::{PanelShell, Panels, Shell, boxed, glyph, label, rise, screen_size, text_style};
-use crate::services::{KELVIN, Services, session};
+use crate::services::{KELVIN, Services, power, session};
 use crate::theme::{self, Palette, Theme};
 use crate::ui::{Panel, Ui};
 use drawers::Drawer;
@@ -110,14 +110,19 @@ pub fn control_center(cx: &Cx, output: &Output, panels: Panels) {
       wifi_asking.set(None);
       wifi_password.set(String::new());
     });
+    let power = Services::get(cx).power;
     Column::new()
       .gap(12)
       .style(Style::new().width(INNER))
       .child(staged(cx, shell, 0, header(cx)))
       .child(tiles(cx, shell, drawer, max_drawer_h, wifi_asking, wifi_password))
       .child(staged(cx, shell, 7, sliders(cx, drawer, max_drawer_h)))
-      .child(staged(cx, shell, 8, pills(cx, shoot)))
-      .child(staged(cx, shell, 9, session_row(cx, armed, disarm)))
+      .child_when(
+        move || power.available.get(),
+        move |cx| staged(cx, shell, 8, power_plan_row(cx)),
+      )
+      .child(staged(cx, shell, 9, pills(cx, shoot)))
+      .child(staged(cx, shell, 10, session_row(cx, armed, disarm)))
   });
   let root = cx.clone();
   cx.effect(move || {
@@ -742,6 +747,91 @@ fn sliders(cx: &Cx, drawer: Signal<Drawer>, max_drawer_h: Memo<f32>) -> Column {
             None,
           )))
           .child(Row::new().style(Style::new().width(24.0).shrink(0.0)))
+      },
+    )
+}
+
+/// Segmented laptop power plan selector (Saver / Balanced / Performance).
+fn power_plan_row(cx: &Cx) -> Row {
+  let (t, p_svc) = (Theme::get(cx), Services::get(cx).power);
+  let p = move || t.pal.get();
+  let profiles = p_svc.profiles;
+  let active = p_svc.active;
+  let count = cx.memo(move || profiles.with(Vec::len).max(1));
+
+  Row::new()
+    .gap(4)
+    .style(move || {
+      Style::new()
+        .padding(4, 4)
+        .radius(theme::CARD_RADIUS)
+        .background(p().card)
+        .transition(t.canim())
+    })
+    .children_keyed(
+      move || profiles.get(),
+      |prof| match prof {
+        PowerProfile::PowerSaver => 0_u8,
+        PowerProfile::Balanced => 1_u8,
+        PowerProfile::Performance => 2_u8,
+        _ => 3_u8,
+      },
+      move |cx, prof| {
+        let prof = prof.get_untracked();
+        let (hovered, held) = (cx.signal(false), cx.signal(false));
+        let scale = cx.animate(move || if held.get() { 0.95 } else { 1.0 }, move || t.bouncy());
+        let is_on = move || active.get() == Some(prof);
+        let ink = move || {
+          if is_on() {
+            p().on_accent
+          } else if hovered.get() {
+            p().fg_bright
+          } else {
+            p().fg
+          }
+        };
+        let fill = move || {
+          if is_on() {
+            match prof {
+              PowerProfile::PowerSaver => p().green,
+              PowerProfile::Performance => p().yellow,
+              _ => p().blue,
+            }
+          } else if hovered.get() {
+            p().card2
+          } else {
+            Color::rgba(0, 0, 0, 0)
+          }
+        };
+        Button::new(
+          Row::new()
+            .gap(6)
+            .align(Align::Center)
+            .justify(Justify::Center)
+            .style(move || {
+              let n = count.get() as f32;
+              let w = (INNER - 8.0 - 4.0 * (n - 1.0)) / n;
+              Style::new()
+                .width(w)
+                .height(34.0)
+                .radius(theme::CARD_RADIUS - 2.0)
+                .background(fill())
+                .scale(scale.get())
+                .transition(t.canim())
+                .transition_for(Property::Transform, Transition::new(0))
+            })
+            .child(glyph(cx, power::glyph_for(prof), 15.0, ink))
+            .child(label(power::label_for(prof), move || {
+              let mut st = text_style(t, 12.0, ink());
+              if is_on() {
+                st = st.font(theme::font(12.0).weight(theme::DEMI_BOLD));
+              }
+              st
+            })),
+        )
+        .hovered(hovered)
+        .pressed(held)
+        .on_click(move |cx| p_svc.set(cx, prof))
       },
     )
 }

@@ -11,7 +11,7 @@ use std::time::Duration;
 use crabshell::prelude::*;
 
 use crate::components::{PanelShell, Panels, Shell, label, screen_size, text_style};
-use crate::services::{KELVIN, Services, session};
+use crate::services::{KELVIN, Services, power, session};
 use crate::theme::{self, Theme};
 use crate::ui::{Panel, Ui};
 use drawers::Drawer;
@@ -82,7 +82,7 @@ pub fn control_center(cx: &Cx, output: &Output, panels: Panels) {
       wifi_password.set(String::new());
     });
 
-    let (net, bt, notifs, night, audio) = (s.net, s.bt, s.notifs, s.night, s.audio);
+    let (net, bt, notifs, night, audio, p_svc) = (s.net, s.bt, s.notifs, s.night, s.audio, s.power);
     let bt_scanning = cx.signal(false);
     let bt_active = cx.memo(move || shell.shown.get() && drawer.get() == Drawer::Bluetooth);
     cx.effect(move || {
@@ -252,6 +252,10 @@ pub fn control_center(cx: &Cx, output: &Output, panels: Panels) {
         session::toggle_theme,
         None,
       ))
+      .child_when(
+        move || p_svc.available.get(),
+        move |cx| power_plan_row(cx, t, p_svc),
+      )
       .child(vol_row)
       .child(audio_drawer_slot)
       .child(actions_row)
@@ -340,6 +344,55 @@ fn drawer_chevron(_cx: &Cx, t: Theme, drawer: Signal<Drawer>, target: Drawer) ->
   .style(Style::new().width(36.0).height(40.0))
   .cursor(CursorShape::Pointer)
   .on_click(move |_| toggle_drawer(drawer, target))
+}
+
+fn power_plan_row(_cx: &Cx, t: Theme, p_svc: power::Power) -> Row {
+  let p = move || t.pal.get();
+  let profiles = p_svc.profiles;
+  let active = p_svc.active;
+
+  Row::new()
+    .align(Align::Center)
+    .style(Style::new().height(40.0).padding_left(14).padding_right(6))
+    .child(label("POWER", move || {
+      text_style(t, theme::FONT_SIZE, p().muted).width(58.0)
+    }))
+    .child(Row::new().align(Align::Center).style(Style::new().grow(1.0)).children_keyed(
+      move || profiles.get(),
+      |prof| match prof {
+        PowerProfile::PowerSaver => 0_u8,
+        PowerProfile::Balanced => 1_u8,
+        PowerProfile::Performance => 2_u8,
+        _ => 3_u8,
+      },
+      move |_cx, prof| {
+        let prof = prof.get_untracked();
+        let is_on = move || active.get() == Some(prof);
+        let name = power::label_for(prof);
+        Button::new(label(
+          move || if is_on() { format!("[{name}]") } else { name.to_owned() },
+          move || {
+            let color = if is_on() {
+              match prof {
+                PowerProfile::PowerSaver => p().green,
+                PowerProfile::Performance => p().yellow,
+                _ => p().blue,
+              }
+            } else {
+              p().comment
+            };
+            let mut st = text_style(t, theme::FONT_SMALL, color);
+            if is_on() {
+              st = st.font(theme::font(theme::FONT_SMALL).weight(theme::DEMI_BOLD));
+            }
+            st
+          },
+        ))
+        .style(Style::new().grow(1.0).basis(0.0).height(40.0).radius(0.0))
+        .cursor(CursorShape::Pointer)
+        .on_click(move |cx| p_svc.set(cx, prof))
+      },
+    ))
 }
 
 fn power_row(cx: &Cx, t: Theme, armed: Signal<Option<&'static str>>, disarm: Timer) -> Row {

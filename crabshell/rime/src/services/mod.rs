@@ -9,6 +9,7 @@ pub mod kbd;
 pub mod media;
 pub mod net;
 pub mod notifs;
+pub mod power;
 pub mod session;
 pub mod walls;
 pub mod weather;
@@ -67,6 +68,7 @@ pub struct Services {
   pub media: media::Media,
   pub net: net::Net,
   pub notifs: notifs::Notifs,
+  pub power: power::Power,
   /// Night light, held at `KELVIN` while on.
   pub night: Signal<bool>,
   pub walls: walls::Walls,
@@ -87,6 +89,7 @@ impl Services {
       media: media::Media::new(cx),
       net: net::Net::new(cx),
       notifs: notifs::Notifs::new(cx),
+      power: power::Power::new(cx),
       night: cx.signal(false),
       walls: walls::Walls::new(cx),
       weather_location: cx.saved_state("weather_location", String::from(weather::UNSET)),
