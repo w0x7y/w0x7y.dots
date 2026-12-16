@@ -24,8 +24,8 @@ ln -sfn layouts/rime.conf ~/.config/kitty/layout.conf
 
 `kitty.conf` includes `layout.conf` at the end. `dots-layout swap kitty <rime|minimal>` flips the symlink and sends `SIGUSR1` to reload every open kitty window live:
 
-~ `rime`: Maple Mono NF at 18, 10px padding, `0.62` background opacity (matching crabshell bar islands), blur on\
-~ `minimal`: IosevkaTerm Nerd Font Mono at 18, 4px padding, `0.92` background opacity, blur off
+~ `rime`: Maple Mono NF at 18, 10px padding, `0.62` background opacity (matching crabshell bar islands), blur on, bar cursor\
+~ `minimal`: IosevkaTerm Nerd Font Mono at 18, 4px padding, `0.92` background opacity, blur off, block cursor
 
 ### what's in it
 
@@ -38,8 +38,8 @@ ln -sfn layouts/rime.conf ~/.config/kitty/layout.conf
 
 ```text
 kitty.conf                    base settings, includes layout.conf
-layouts/rime.conf             Maple Mono NF, 10px padding, 0.62 opacity, blur on
-layouts/minimal.conf          IosevkaTerm Nerd Font Mono, 4px padding, 0.92 opacity, blur off
+layouts/rime.conf             Maple Mono NF, 10px padding, 0.62 opacity, blur on, beam cursor
+layouts/minimal.conf          IosevkaTerm Nerd Font Mono, 4px padding, 0.92 opacity, blur off, block cursor
 dark-theme.auto.conf          rime dark palette
 light-theme.auto.conf         rime-frost light palette
 no-preference-theme.auto.conf fallback dark palette
