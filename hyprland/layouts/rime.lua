@@ -43,3 +43,6 @@ hl.animation({ leaf = "borderangle",         enabled = false })
 hl.animation({ leaf = "workspaces",          enabled = true,  speed = 1.5, bezier = "quick", style = "slide" })
 hl.animation({ leaf = "specialWorkspaceIn",  enabled = true,  speed = 1.5, bezier = "quick", style = "slidevert" })
 hl.animation({ leaf = "specialWorkspaceOut", enabled = true,  speed = 1.5, bezier = "quick", style = "slidevert" })
+
+-- VSCodium can't draw a transparent background, so fade the whole window
+hl.window_rule({ match = { class = "^(codium|VSCodium)$" }, opacity = "0.62 override" })

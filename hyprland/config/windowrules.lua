@@ -151,6 +151,3 @@ hl.layer_rule({
 	match = { namespace = "^rime-(shadows|catcher|picker|wallpaper)$" },
 	no_anim = true,
 })
-
--- VSCodium can't draw a transparent background, so fade the whole window
-hl.window_rule({ match = { class = "^(codium|VSCodium)$" }, opacity = "0.62 override" })

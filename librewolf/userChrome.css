@@ -2,8 +2,8 @@
    "System theme — auto" theme the UI follows the system color scheme, which
    ~/.config/sway/scripts/theme.sh switches: rime when dark, rime frost when
    light. Menus and popups take their colors from the GTK theme (~/.themes/Rime
-   or Rime-Frost), which switches along with it. The shapes (soft corners, pill
-   tabs, a pill url bar) are at the end, shared by both. */
+   or Rime-Frost), which switches along with it. Layout geometry (radii, shadows,
+   font) is appended from layouts/<name>.css by dots-layout. */
 @media (prefers-color-scheme: dark) {
   :root {
     --toolbox-background-color: #1d2026 !important;
@@ -53,32 +53,14 @@
   }
 }
 
-/* Shapes, for both variants (Firefox 159 with the Nova design, whose own
-   radii are 24px pills on nearly everything). Calm corners: 8px buttons,
-   10px panels, 9px tabs; only the url bar is a full pill. */
+/* Shared tab and toolbar chrome; radii and selected-tab shadow live in layouts/<name>.css */
 :root {
-  --toolbarbutton-border-radius: 8px !important;
-  --panel-border-radius: 10px !important;
-  --popup-border-radius: 10px !important;
-  --panel-menuitem-border-radius: 6px !important;
-
-  /* Tabs: rounded pills. The selected one is raised in the base color
-     (--tab-background-color-selected above) with a soft shadow; the others
-     stay flat. Nova's violet-to-orange border on the selected tab goes. */
-  --tab-border-radius: 9px !important;
   --tab-background-color: transparent !important;
-  --tab-box-shadow-selected: 0 2px 8px var(--rime-shadow) !important;
   --tab-border-color-selected-leading: transparent !important;
   --tab-border-color-selected-trailing: transparent !important;
 
   /* a little air between the (vertical) tabs */
   --tab-margin-block-vertical: 3px !important;
-}
-
-/* The url bar as a full pill; its results open with the same radius */
-#urlbar {
-  --urlbar-border-radius: calc(var(--urlbar-height) / 2) !important;
-  --urlbarview-border-radius: calc(var(--urlbar-height) / 2) !important;
 }
 
 /* A little more room around the navigation bar */

@@ -21,7 +21,7 @@ edit `config/variables.lua` and `config/monitors.lua` for your monitor name, def
 `hyprland.lua` loads `layout.lua` (symlinked to `layouts/rime.lua` or `layouts/minimal.lua`). swap live with `dots-layout swap hyprland <rime|minimal>` (runs `hyprctl reload`):
 
 ~ `rime`: 10px window rounding, 3px/6px gaps, 2px borders, 2-pass blur with `xray`, drop shadows, quick bezier animations, VSCodium at `0.62` opacity\
-~ `minimal`: 0px rounding, 2px/4px gaps, 1px borders, blur, shadows and animations off, VSCodium overridden to `0.92` opacity
+~ `minimal`: 0px rounding, 0px gaps, 1px borders, blur, shadows and animations off, VSCodium at `0.92` opacity
 
 ### dark and light (`scripts/theme.sh`)
 
@@ -87,7 +87,7 @@ config/workspaces.lua         persistent workspaces 1-5 and gaming
 config/inputs.lua             keyboard layout (us,il), repeat rate, flat mouse
 config/misc.lua               dwindle, swallowing, direct scanout, xwayland
 config/binds.lua              keybinds and crabshell IPC calls
-config/windowrules.lua        gaming, floating modals, crabshell blur, VSCodium opacity
+config/windowrules.lua        gaming, floating modals, crabshell blur
 config/autostart.lua          xhost rule for root XWayland apps
 scripts/theme.sh              dark/light switcher across the desktop
 scripts/screenshot.sh         grim + slurp screenshot helper

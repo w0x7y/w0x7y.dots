@@ -2,13 +2,8 @@
    promo clutter, no scrollbars, and only the buttons used every day. Colors come from
    rime.theme.css. Lost a button? Delete its line below. */
 
+/* --rime-font, --rime-radius*, --rime-gap, and --rime-ranb-font-size come from layouts/<name>.css */
 :root {
-  --rime-font: 'Maple Mono NF';
-  --rime-radius: 12px; /* cards: channel list, chat, member list */
-  --rime-radius-small: 8px; /* rows, messages, menus */
-  --rime-radius-pill: 999px; /* buttons, tabs, search bar, badges */
-  --rime-gap: 8px; /* space between the cards */
-  --rime-ranb-font-size: 11px;
   --font-primary: var(--rime-font), monospace;
   --font-display: var(--rime-font), monospace;
   --font-headline: var(--rime-font), monospace;

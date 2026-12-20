@@ -22,5 +22,5 @@ hl.config({
 	},
 })
 
--- Slightly less transparent than rime (0.62) in minimal
+-- VSCodium can't draw a transparent background, so fade the whole window
 hl.window_rule({ match = { class = "^(codium|VSCodium)$" }, opacity = "0.92 override" })

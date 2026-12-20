@@ -29,8 +29,8 @@ dots-layout swap librewolf minimal
 ### layout
 
 ```text
-userChrome.css       dark/light Rime palette and default rounded geometry
-layouts/rime.css     uses the default rounded geometry from userChrome.css
+userChrome.css       dark/light Rime palette and shared tab/toolbar chrome
+layouts/rime.css     rounded corners, soft selected-tab shadow and pill URL bar
 layouts/minimal.css  0px corners, flat tabs and IosevkaTerm Nerd Font Mono
 ```
 

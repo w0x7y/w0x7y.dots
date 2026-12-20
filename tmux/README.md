@@ -68,7 +68,7 @@ the mouse is off, so `prefix [` scrolls back. copy mode uses vi keys
 ### layout
 
 ```text
-tmux.conf               options, keys, default bar shape, sources layout.conf
+tmux.conf               options, keys, shared bar settings, sources layout.conf
 layouts/rime.conf       rounded pills, nerd font zoom icon, rounded borders
 layouts/minimal.conf    continuous flush top bar, [Z] zoom marker, single borders
 colors.conf             a link to the variant in use
