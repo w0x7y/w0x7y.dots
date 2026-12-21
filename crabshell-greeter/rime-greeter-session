@@ -10,4 +10,7 @@ unset WAYLAND_DISPLAY
 
 exec >/dev/null 2>&1
 
+if [ "${1:-}" = sway ]; then
+    exec /usr/bin/sway --config /etc/greetd/rime-greeter-sway.conf
+fi
 exec /usr/bin/start-hyprland -- --config /etc/greetd/rime-greeter-hyprland.lua

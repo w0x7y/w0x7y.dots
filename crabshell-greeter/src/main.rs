@@ -208,7 +208,15 @@ fn discover_sessions() -> Vec<SessionEntry> {
             }
         }
     }
-    if out.is_empty() {
+    let sway = on_sway();
+    if out.is_empty() && sway {
+        out.push(SessionEntry {
+            id: String::from("wayland:sway"),
+            name: String::from("Sway"),
+            cmd: vec![String::from("/usr/bin/sway")],
+            env: vec![String::from("XDG_SESSION_TYPE=wayland"), String::from("XDG_CURRENT_DESKTOP=sway")],
+        });
+    } else if out.is_empty() {
         out.push(SessionEntry {
             id: String::from("wayland:hyprland-uwsm"),
             name: String::from("Hyprland (uwsm-managed)"),
@@ -219,7 +227,7 @@ fn discover_sessions() -> Vec<SessionEntry> {
     out.sort_by(|a, b| {
         let rank = |s: &SessionEntry| {
             let id = s.id.to_ascii_lowercase();
-            if id.contains("hyprland-uwsm") {
+            if (sway && id == "wayland:sway") || (!sway && id.contains("hyprland-uwsm")) {
                 0
             } else if id.contains("hyprland") {
                 1
@@ -369,7 +377,15 @@ fn layout_label(name: &str) -> String {
     }
 }
 
+fn on_sway() -> bool {
+    std::env::var_os("SWAYSOCK").is_some()
+}
+
 fn switch_kbd(cx: &Cx) {
+    if on_sway() {
+        cx.sway().dispatch("input type:keyboard xkb_switch_layout next");
+        return;
+    }
     let mut cmd = std::process::Command::new("hyprctl");
     cmd.args(["switchxkblayout", "all", "next"]);
     cx.exec_detached(cmd);
@@ -424,8 +440,17 @@ fn greeter(cx: &Cx) {
     };
     let pending = cx.signal(None::<String>);
 
-    // Track active keyboard layout from Hyprland
-    {
+    // The standalone Sway session starts with US as its first layout.
+    if on_sway() {
+        cx.sway().on_event(&[SwayEventKind::Input], move |event| {
+            if let Ok(json) = serde_json::from_str::<Value>(&event.data)
+                && json["input"]["type"] == "keyboard"
+                && let Some(name) = json["input"]["xkb_active_layout_name"].as_str()
+            {
+                state.kbd.set(layout_label(name));
+            }
+        });
+    } else {
         let devices = cx.process(|| ["hyprctl", "devices", "-j"]);
         let (out, status) = (devices.stdout(), devices.exit_status());
         cx.effect(move || {

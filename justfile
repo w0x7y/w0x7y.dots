@@ -24,3 +24,19 @@ swap app name:
 # Pick a layout interactively with fzf
 pick:
   @"{{layout}}" pick
+
+# Build and install the greetd login screen for this compositor
+install-greeter compositor="auto":
+  #!/usr/bin/env bash
+  set -eu
+  cd "{{root}}/crabshell-greeter"
+  compositor="{{compositor}}"
+  if [ "$compositor" = auto ]; then
+    if [ -n "${SWAYSOCK:-}" ] || [ ! -x /usr/bin/start-hyprland ]; then
+      compositor=sway
+    else
+      compositor=hyprland
+    fi
+  fi
+  CARGO_TARGET_DIR="$HOME/.cache/crabshell-greeter/target" cargo build --release --locked
+  sudo ./install.sh "$compositor"

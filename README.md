@@ -16,7 +16,7 @@ just link
 
 `just link` (or `./scripts/layout.sh link`) symlinks all configs (`hyprland`, `crabshell`, `crabshell-greeter`, `kitty`, `ghostty`, `tmux`, `fish`, `nvim`, `vis`, `vesktop`, `librewolf`) into `~/.config/` and installs `~/.local/bin/dots-layout`.
 
-for `vis`, also follow its [install instructions](vis/#install) to clone `vis-plug` and build the tree-sitter module. for `crabshell-greeter`, build and run `sudo ./install.sh` once. Zed and VSCodium stay manual merges (see below). each readme lists its own dependencies.
+for `vis`, also follow its [install instructions](vis/#install) to clone `vis-plug` and build the tree-sitter module. for [crabshell-greeter](crabshell-greeter/), run `just install-greeter sway` or `just install-greeter hyprland` once, including when upgrading an older greeter. Zed and VSCodium stay manual merges (see below). each readme lists its own dependencies.
 
 ### switching themes and layouts
 
@@ -37,7 +37,7 @@ dots-layout pick               # pick a full profile or single app with fzf
 | `rime` | Maple Mono NF | rounded corners, floating glass islands, pill status bars, icons | 0.62 dark / 0.66 light glass, blur, shadows, spring animations |
 | `minimal` | IosevkaTerm Nerd Font Mono | 0px corners, flush opaque top bar, flat square bars, text-only indicators | 0.92 terminal/VSCodium, no blur, shadows, animations or hover highlights |
 
-switching `crabshell` also writes `/var/cache/rime-greeter/layout` (when writable) so the `greetd` login screen matches the active layout automatically.
+on Sway and Hyprland, `dots-layout use minimal`, `dots-layout use rime` and individual `crabshell` swaps update the next greetd login screen. `dots-layout status` shows the saved greeter layout.
 
 to flip dark and light (`rime` and `rime-frost`) inside either layout, run `~/.config/hypr/scripts/theme.sh` (or click the theme toggle in the crabshell control center). it updates `~/.local/state/rime/variant` and recolors Hyprland, crabshell, Kitty, Ghostty, tmux, Neovim, vis, LibreWolf, GTK, Qt, btop, fish and the greeter.
 

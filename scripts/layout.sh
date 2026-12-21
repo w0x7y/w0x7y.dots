@@ -209,10 +209,14 @@ link_static() {
       done
       ;;
     crabshell-greeter)
-      if is_sway && [ -d "$CFG/crabshell-greeter" ] && [ ! -L "$CFG/crabshell-greeter" ]; then
-        return 0
+      if [ -d "$CFG/crabshell-greeter" ] && [ ! -L "$CFG/crabshell-greeter" ]; then
+        local backup
+        backup="$(mktemp -d "$CFG/crabshell-greeter.backup.XXXXXX")"
+        mv -T "$CFG/crabshell-greeter" "$backup"
+        echo "Saved local greeter in $backup"
       fi
-      link_entry "$DOTS/crabshell-greeter" "$CFG/crabshell-greeter"
+      ln -sfn "$DOTS/crabshell-greeter" "$CFG/crabshell-greeter"
+      sync_greeter "$(cat "$STATE/crabshell")"
       ;;
   esac
 }
@@ -232,6 +236,17 @@ cmd_link() {
   mkdir -p "$HOME/.local/bin"
   ln -sfn "$SCRIPT_PATH" "$HOME/.local/bin/dots-layout"
   echo "Linked dots-layout -> $HOME/.local/bin/dots-layout"
+}
+
+sync_greeter() {
+  local dir=/var/cache/rime-greeter tmp
+  if [ -d "$dir" ] && tmp="$(mktemp "$dir/.layout.XXXXXX")"; then
+    if printf '%s\n' "$1" > "$tmp" && chmod 644 "$tmp" && mv -fT "$tmp" "$dir/layout"; then
+      return 0
+    fi
+    rm -f "$tmp"
+  fi
+  echo "Warning: cannot update $dir/layout. Run just install-greeter to set up greetd." >&2
 }
 
 cmd_swap() {
@@ -267,9 +282,7 @@ cmd_swap() {
       "$CRABSHELL" use "$DOTS/crabshell/$name"
       mkdir -p "$STATE"
       printf '%s\n' "$name" > "$STATE/crabshell"
-      if [ -w /var/cache/rime-greeter ]; then
-        printf '%s\n' "$name" > /var/cache/rime-greeter/layout
-      fi
+      sync_greeter "$name"
       ;;
     kitty)
       [ -e "$CFG/kitty/layouts" ] || link_app kitty
@@ -350,6 +363,7 @@ cmd_status() {
     avail="$(list_app "$app" | paste -sd ',' - | sed 's/,/, /g')"
     printf '%-10s %-12s [%s]\n' "$app" "$(active_layout "$app")" "$avail"
   done
+  printf '%-10s %-12s [rime, minimal]\n' greeter "$(cat /var/cache/rime-greeter/layout 2>/dev/null || echo '(unknown)')"
 }
 
 cmd_pick() {
