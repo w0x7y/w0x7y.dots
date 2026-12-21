@@ -228,9 +228,9 @@ pub fn bar(cx: &Cx, output: &Output) -> PanelWindow {
           label(
             move || {
               if bat.charging.get() {
-                format!("CHG {}%", bat.percent.get())
+                format!("[+{}]", bat.percent.get())
               } else {
-                format!("BAT {}%", bat.percent.get())
+                format!("[{}]", bat.percent.get())
               }
             },
             move || {
