@@ -12,6 +12,7 @@ use crabshell::prelude::*;
 use crabshell::serde_json::{self, Value};
 
 const DEFAULT_SESSION_CMD: &[&str] = &["uwsm", "start", "-e", "-D", "Hyprland", "hyprland.desktop"];
+const START_SWAY: &str = "/usr/local/bin/start-sway";
 const CACHE_DIR: &str = "/var/cache/rime-greeter";
 const RIME_FONT: &str = "Maple Mono NF";
 const MINIMAL_FONT: &str = "IosevkaTerm Nerd Font Mono";
@@ -223,6 +224,12 @@ fn discover_sessions() -> Vec<SessionEntry> {
             cmd: DEFAULT_SESSION_CMD.iter().map(|s| (*s).to_owned()).collect(),
             env: Vec::new(),
         });
+    }
+    // Without systemd, plain sway gets no session bus or PipeWire; the wrapper starts both.
+    if Path::new(START_SWAY).is_file() {
+        for s in out.iter_mut().filter(|s| s.id == "wayland:sway") {
+            s.cmd = vec![START_SWAY.to_owned()];
+        }
     }
     out.sort_by(|a, b| {
         let rank = |s: &SessionEntry| {

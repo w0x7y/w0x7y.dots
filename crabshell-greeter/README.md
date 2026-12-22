@@ -21,6 +21,7 @@ use `just install-greeter hyprland` for Hyprland. the recipe builds as your user
 ~ `rime` mode: blurred wallpaper, Maple Mono NF, glass avatar badge and password pill\
 ~ `minimal` mode: flat opaque `mantle` backdrop, IosevkaTerm Nerd Font Mono, same vertical rhythm as `rime`, compact `190x34` transparent password box with inline keyboard layout\
 ~ bottom-left session picker discovers `.desktop` files in `/usr/share/wayland-sessions` and `/usr/share/xsessions` and remembers your last choice in `/var/cache/rime-greeter/session`\
+~ starts Sway through `/usr/local/bin/start-sway` when that wrapper exists, so systems without systemd get a D-Bus session bus (notifications need it)\
 ~ bottom-right reboot and power-off controls\
 ~ `us,il` keyboard layouts toggled with Caps Lock, shown live inside the password bar
 
