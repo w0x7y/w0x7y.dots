@@ -88,8 +88,9 @@ pub fn lock(cx: &Cx) {
     }
   });
   cx.effect(move || {
-    lock.text.get();
-    if lock.phase.get_untracked() == Phase::Fail {
+    // Only typing clears a failure, not the emptying that comes with it.
+    let typed = lock.text.with(|text| !text.is_empty());
+    if typed && lock.phase.get_untracked() == Phase::Fail {
       lock.phase.set(Phase::Idle);
       lock.message.set(String::new());
     }
