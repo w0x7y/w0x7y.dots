@@ -3,9 +3,10 @@
 //! name truncated with `...` when longer than the box.
 
 use crabshell::prelude::*;
+use crabshell::serde_json::{self, Value};
 
 use crate::components::{label, surface, text_style};
-use crate::services::{kbd::json_str, session};
+use crate::services::session;
 use crate::theme::{self, Theme};
 use crate::ui::{Panel, Ui};
 
@@ -34,10 +35,11 @@ fn truncate_app(name: &str, max_chars: usize) -> String {
 }
 
 fn binding_step(json: &str) -> Option<isize> {
-  if json_str(json, "change").as_deref() != Some("run") {
+  let event: Value = serde_json::from_str(json).ok()?;
+  if event["change"] != "run" {
     return None;
   }
-  match json_str(json, "command").as_deref()? {
+  match event["binding"]["command"].as_str()? {
     "nop rime-tab next" => Some(1),
     "nop rime-tab prev" => Some(-1),
     _ => None,
@@ -235,6 +237,18 @@ mod tests {
     assert_eq!(short_app("org.mozilla.firefox"), "firefox");
     assert_eq!(short_app("kitty"), "kitty");
     assert_eq!(short_app(""), "window");
+  }
+
+  #[test]
+  fn steps_only_on_its_own_bindings() {
+    let event = |change: &str, command: &str| {
+      format!(r#"{{"change":"{change}","binding":{{"command":"{command}","input_type":"keyboard"}}}}"#)
+    };
+    assert_eq!(binding_step(&event("run", "nop rime-tab next")), Some(1));
+    assert_eq!(binding_step(&event("run", "nop rime-tab prev")), Some(-1));
+    assert_eq!(binding_step(&event("run", "focus left")), None);
+    assert_eq!(binding_step(&event("other", "nop rime-tab next")), None);
+    assert_eq!(binding_step("not json"), None);
   }
 
   #[test]
