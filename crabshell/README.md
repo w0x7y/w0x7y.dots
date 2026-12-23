@@ -4,7 +4,7 @@ two Rust Wayland desktop shells built on `crabshell`: `rime` (floating frosted-g
 
 ### install
 
-needs `crabshell` installed (on `$PATH` or `~/.cargo/bin/crabshell`), a Rust toolchain, and the fonts for the layouts you use (`Maple Mono NF` for `rime`, `IosevkaTerm Nerd Font Mono` for `minimal`).
+needs `crabshell` installed (on `$PATH` or `~/.cargo/bin/crabshell`), a Rust toolchain, and the fonts for the layouts you use (`Maple Mono NF` for `rime`, `IosevkaTerm Nerd Font Mono` for `minimal`). until crabshell 1.4.0 is out, `minimal` builds against its `main` branch.
 
 switch shells with the repo layout script:
 
