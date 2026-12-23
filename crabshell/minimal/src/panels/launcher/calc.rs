@@ -40,8 +40,8 @@ pub fn eval_query(query: &str) -> Option<CalcResult> {
 /// into a `Color` and display labels.
 pub fn parse_color(input: &str) -> Option<ColorInfo> {
   let s = input.trim();
-  let (r, g, b, a) = if let Some(hex) = s.strip_prefix('#') {
-    parse_hex(hex)?
+  let color = if s.starts_with('#') {
+    parse_hex(s)?
   } else {
     let lower = s.to_lowercase();
     if let Some(inner) = lower
@@ -58,18 +58,17 @@ pub fn parse_color(input: &str) -> Option<ColorInfo> {
       parse_hsl(inner)?
     }
   };
-  let color = Color::rgba(r, g, b, a);
-  let hex = if a == 255 {
-    format!("#{r:02x}{g:02x}{b:02x}")
-  } else {
-    format!("#{r:02x}{g:02x}{b:02x}{a:02x}")
-  };
+  let Color { r, g, b, a } = color;
   let rgb = if a == 255 {
     format!("rgb({r}, {g}, {b})")
   } else {
     format!("rgba({r}, {g}, {b}, {:.2})", a as f32 / 255.0)
   };
-  Some(ColorInfo { color, hex, rgb })
+  Some(ColorInfo {
+    color,
+    hex: color.to_string(),
+    rgb,
+  })
 }
 
 fn split_color_args(inner: &str) -> Option<(&str, &str, &str, Option<&str>)> {
@@ -101,19 +100,12 @@ fn split_color_args(inner: &str) -> Option<(&str, &str, &str, Option<&str>)> {
   }
 }
 
-fn parse_hex(h: &str) -> Option<(u8, u8, u8, u8)> {
-  if !h.bytes().all(|b| b.is_ascii_hexdigit()) {
-    return None;
+fn parse_hex(hex: &str) -> Option<Color> {
+  if matches!(hex.len(), 4 | 5) {
+    let long: String = hex.chars().skip(1).flat_map(|c| [c, c]).collect();
+    return format!("#{long}").parse().ok();
   }
-  let nib = |i: usize| u8::from_str_radix(&h[i..i + 1], 16).ok().map(|v| v * 17);
-  let byte = |i: usize| u8::from_str_radix(&h[i..i + 2], 16).ok();
-  match h.len() {
-    3 => Some((nib(0)?, nib(1)?, nib(2)?, 255)),
-    4 => Some((nib(0)?, nib(1)?, nib(2)?, nib(3)?)),
-    6 => Some((byte(0)?, byte(2)?, byte(4)?, 255)),
-    8 => Some((byte(0)?, byte(2)?, byte(4)?, byte(6)?)),
-    _ => None,
-  }
+  hex.parse().ok()
 }
 
 fn parse_alpha(s: &str) -> Option<u8> {
@@ -129,7 +121,7 @@ fn parse_alpha(s: &str) -> Option<u8> {
   Some((frac.clamp(0.0, 1.0) * 255.0).round() as u8)
 }
 
-fn parse_rgb(inner: &str) -> Option<(u8, u8, u8, u8)> {
+fn parse_rgb(inner: &str) -> Option<Color> {
   let (p0, p1, p2, pa) = split_color_args(inner)?;
   let chan = |s: &str| -> Option<u8> {
     let (v, scale) = if let Some(pct) = s.strip_suffix('%') {
@@ -146,10 +138,10 @@ fn parse_rgb(inner: &str) -> Option<(u8, u8, u8, u8)> {
     Some(s) => parse_alpha(s)?,
     None => 255,
   };
-  Some((chan(p0)?, chan(p1)?, chan(p2)?, a))
+  Some(Color::rgba(chan(p0)?, chan(p1)?, chan(p2)?, a))
 }
 
-fn parse_hsl(inner: &str) -> Option<(u8, u8, u8, u8)> {
+fn parse_hsl(inner: &str) -> Option<Color> {
   let (p0, p1, p2, pa) = split_color_args(inner)?;
   let h_raw = p0.strip_suffix("deg").unwrap_or(p0).trim().parse::<f32>().ok()?;
   let s_raw = p1.strip_suffix('%')?.trim().parse::<f32>().ok()?;
@@ -157,26 +149,14 @@ fn parse_hsl(inner: &str) -> Option<(u8, u8, u8, u8)> {
   if !h_raw.is_finite() || !s_raw.is_finite() || !l_raw.is_finite() {
     return None;
   }
-  let h = h_raw.rem_euclid(360.0);
-  let s = (s_raw / 100.0).clamp(0.0, 1.0);
-  let l = (l_raw / 100.0).clamp(0.0, 1.0);
   let a = match pa {
     Some(s) => parse_alpha(s)?,
     None => 255,
   };
-  let c = (1.0 - (2.0 * l - 1.0).abs()) * s;
-  let x = c * (1.0 - ((h / 60.0) % 2.0 - 1.0).abs());
-  let m = l - c / 2.0;
-  let (r1, g1, b1) = match h as u32 {
-    0..60 => (c, x, 0.0),
-    60..120 => (x, c, 0.0),
-    120..180 => (0.0, c, x),
-    180..240 => (0.0, x, c),
-    240..300 => (x, 0.0, c),
-    _ => (c, 0.0, x),
-  };
-  let to_u8 = |v: f32| ((v + m).clamp(0.0, 1.0) * 255.0).round() as u8;
-  Some((to_u8(r1), to_u8(g1), to_u8(b1), a))
+  Some(Color {
+    a,
+    ..Color::hsl(h_raw, s_raw / 100.0, l_raw / 100.0)
+  })
 }
 
 #[cfg(test)]
