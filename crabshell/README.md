@@ -29,7 +29,7 @@ dots-layout swap crabshell minimal
 | control center | volume/mic/app sliders, Wi-Fi/Bluetooth drawers, theme toggle, wallpaper button, 5-button power row | compact 320px panel, inline sliders, Wi-Fi/Bluetooth drawers, `DARK`/`LIGHT` toggle, `OUT`/`REB`/`OFF` |
 | launchers | glass app/clipboard/calc launcher, visual thumbnail `Alt+Tab` switcher, slanted wallpaper picker | 440px app/clipboard/wallpaper launchers (no counts or descriptions), 164px app-name-only `Alt+Tab` switcher |
 | wallpapers | `~/Pictures/Wallpapers/rime/` with 1080p JPEG previews | `~/Pictures/Wallpapers/minimal/` rendered losslessly |
-| lock screen | blurred wallpaper, glass avatar and password pill | flat `mantle` backdrop, Rime-aligned vertical rhythm, floating 190x34 transparent password input with inline keyboard layout |
+| lock screen | blurred wallpaper, glass avatar and password pill | flat `mantle` backdrop, Rime-aligned vertical rhythm, floating 190x34 transparent password input with inline keyboard layout, locks again if the shell crashes while locked |
 
 ### ipc
 

@@ -39,29 +39,26 @@ pub fn lock(cx: &Cx) {
     phase: cx.signal(Phase::Idle),
     message: cx.signal(String::new()),
   };
-  let pending = cx.signal(String::new());
   let fail = move |msg: &str| {
     lock.phase.set(Phase::Fail);
     lock.message.set(msg.to_owned());
-    pending.set(String::new());
     lock.text.set(String::new());
   };
-  {
-    let pam = pam.clone();
-    cx.effect(move || match state.get() {
-      PamState::Asking { .. } => {
-        pam.respond(pending.get_untracked());
-        pending.set(String::new());
-      }
-      PamState::Done(PamResult::Success) => {
-        lock.phase.set(Phase::Ok);
-        ui.locked.set(false);
-      }
-      PamState::Done(PamResult::Failure) => fail("WRONG PASSWORD"),
-      PamState::Done(PamResult::Error { .. }) => fail("AUTH ERROR"),
-      _ => {}
-    });
-  }
+  cx.effect(move || match state.get() {
+    // A question other than the password's, such as a one-time code.
+    PamState::Asking { message, .. } => {
+      lock.text.set(String::new());
+      lock.phase.set(Phase::Idle);
+      lock.message.set(message);
+    }
+    PamState::Done(PamResult::Success) => {
+      lock.phase.set(Phase::Ok);
+      ui.locked.set(false);
+    }
+    PamState::Done(PamResult::Failure) => fail("WRONG PASSWORD"),
+    PamState::Done(PamResult::Error { .. }) => fail("AUTH ERROR"),
+    _ => {}
+  });
   {
     let pam = pam.clone();
     cx.effect(move || {
@@ -72,7 +69,6 @@ pub fn lock(cx: &Cx) {
         lock.text.set(String::new());
         lock.phase.set(Phase::Idle);
         lock.message.set(String::new());
-        pending.set(String::new());
       }
     });
   }
@@ -83,11 +79,12 @@ pub fn lock(cx: &Cx) {
     if lock.text.with_untracked(String::is_empty) {
       return;
     }
-    pending.set(lock.text.get_untracked());
+    let password = lock.text.get_untracked();
     lock.phase.set(Phase::Busy);
     lock.message.set(String::new());
-    if !matches!(state.get_untracked(), PamState::Asking { .. } | PamState::Busy) {
-      pam.start(None);
+    match state.get_untracked() {
+      PamState::Asking { .. } => pam.respond(password),
+      _ => pam.check(password),
     }
   });
   cx.effect(move || {
