@@ -12,23 +12,7 @@ use crate::theme::{self, Theme};
 use crate::ui::{Panel, Ui};
 
 const WIDTH: f32 = 320.0;
-const DEFAULT_TTL_MS: u32 = 6000;
-const TICK_MS: u64 = 50;
-
-fn ttl_for(urgency: Urgency, timeout: Timeout) -> Option<u32> {
-  if urgency == Urgency::Critical {
-    return None;
-  }
-  match timeout {
-    Timeout::Never => None,
-    Timeout::After(d) => Some(d.as_millis().clamp(250, 120_000) as u32),
-    _ => Some(DEFAULT_TTL_MS),
-  }
-}
-
-fn popup_ttl_ms(n: &Notification) -> Option<u32> {
-  ttl_for(n.urgency, n.timeout)
-}
+const TICK: Duration = Duration::from_millis(50);
 
 pub fn toasts(cx: &Cx, output: &Output) -> PanelWindow {
   let (t, ui, notifs) = (Theme::get(cx), Ui::get(cx), Services::get(cx).notifs);
@@ -56,7 +40,9 @@ fn toast(cx: &Cx, t: Theme, n: Memo<Notification>) -> Button {
   let id = n.get_untracked().id;
   let notifs = cx.notifications();
   let critical = cx.memo(move || n.with(|n| n.urgency == Urgency::Critical));
-  let ttl_ms = cx.memo(move || n.with(popup_ttl_ms));
+  let (popups, counting) = (notifs.popups(), notifs.clone());
+  // Read again when a replacement gives the popup another timeout.
+  let expires = cx.memo(move || popups.with(|_| counting.popup_time_left(id).is_some()));
   let hovered = cx.signal(false);
   let remaining = cx.signal(1.0_f32);
   let p = move || t.pal.get();
@@ -76,18 +62,16 @@ fn toast(cx: &Cx, t: Theme, n: Memo<Notification>) -> Button {
   });
 
   // Drain the top fuse toward `[*]` while this toast is auto-archiving.
-  cx.interval(Duration::from_millis(TICK_MS), move || {
-    if hovered.get_untracked() {
-      return;
+  let timed = notifs.clone();
+  cx.interval(TICK, move || {
+    if let Some((left, whole)) = timed.popup_time_left(id) {
+      remaining.set(left.as_secs_f32() / whole.as_secs_f32());
     }
-    if let Some(ms) = ttl_ms.get_untracked() {
-      let step = TICK_MS as f32 / ms as f32;
-      remaining.update(|r| *r = (*r - step).max(0.0));
-    }
-  });
+  })
+  .when(move || expires.get() && !hovered.get());
 
   let fuse = Row::new()
-    .visible(move || ttl_ms.with(Option::is_some))
+    .visible(move || expires.get())
     .style(Style::new().width(WIDTH).height(2.0).shrink(0.0))
     .child(Row::new().style(move || {
       let w = (WIDTH * remaining.get().clamp(0.0, 1.0)).round();
@@ -121,7 +105,7 @@ fn toast(cx: &Cx, t: Theme, n: Memo<Notification>) -> Button {
         .align(Align::Center)
         .child(label(
           move || {
-            if ttl_ms.with(Option::is_none) {
+            if !expires.get() {
               String::from("PIN")
             } else if hovered.get() {
               String::from("HOLD")
@@ -223,17 +207,4 @@ fn toast(cx: &Cx, t: Theme, n: Memo<Notification>) -> Button {
       click.dismiss(id);
     }
   })
-}
-
-#[cfg(test)]
-mod tests {
-  use super::*;
-
-  #[test]
-  fn computes_auto_archive_ttl() {
-    assert_eq!(ttl_for(Urgency::Normal, Timeout::Default), Some(6000));
-    assert_eq!(ttl_for(Urgency::Normal, Timeout::After(Duration::from_secs(3))), Some(3000));
-    assert_eq!(ttl_for(Urgency::Normal, Timeout::Never), None);
-    assert_eq!(ttl_for(Urgency::Critical, Timeout::Default), None);
-  }
 }
