@@ -410,8 +410,10 @@ mod tests {
 
   #[test]
   fn formats_short_uppercase_tray_labels() {
-    let mut item = TrayItem::default();
-    item.title = "Vesktop".into();
+    let mut item = TrayItem {
+      title: "Vesktop".into(),
+      ..TrayItem::default()
+    };
     item.app_id = "chrome_status_icon_1".into();
     assert_eq!(tray_label(&item), "VESKTOP");
 

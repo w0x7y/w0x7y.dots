@@ -48,17 +48,12 @@ fn toast(cx: &Cx, t: Theme, n: Memo<Notification>) -> Button {
   let p = move || t.pal.get();
 
   let held = notifs.clone();
-  let mut was_hovered = false;
-  cx.effect(move || {
-    let on = hovered.get();
-    if on {
-      remaining.set(1.0);
-    } else if was_hovered {
+  cx.on_change(move || Some(hovered.get()), move |_, on| {
+    if !on {
       held.restart_popup(id);
-      remaining.set(1.0);
     }
-    was_hovered = on;
-    held.hold_popup(id, on);
+    remaining.set(1.0);
+    held.hold_popup(id, *on);
   });
 
   // Drain the top fuse toward `[*]` while this toast is auto-archiving.
