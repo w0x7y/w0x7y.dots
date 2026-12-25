@@ -9,7 +9,6 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use crabshell::prelude::*;
-use crabshell::serde_json::{self, Value};
 
 const DEFAULT_SESSION_CMD: &[&str] = &["uwsm", "start", "-e", "-D", "Hyprland", "hyprland.desktop"];
 const START_SWAY: &str = "/usr/local/bin/start-sway";
@@ -398,6 +397,25 @@ fn switch_kbd(cx: &Cx) {
     cx.exec_detached(cmd);
 }
 
+/// The label of the keyboard layout in use. "US", the first in both compositor
+/// configs, until the compositor answers.
+fn active_layout(cx: &Cx) -> Memo<String> {
+    if on_sway() {
+        let layouts = cx.sway().keyboard_layouts();
+        cx.memo(move || {
+            layouts.with(|l| {
+                let current = l.as_ref().and_then(|l| l.names.get(l.current_idx as usize));
+                current.map_or_else(|| "US".into(), |name| layout_label(name))
+            })
+        })
+    } else {
+        let layouts = cx.hyprland().keyboard_layouts();
+        cx.memo(move || {
+            layouts.with(|l| l.as_ref().map_or_else(|| "US".into(), |l| layout_label(&l.current_name)))
+        })
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum Phase {
     Idle,
@@ -414,7 +432,7 @@ struct State {
     phase: Signal<Phase>,
     message: Signal<String>,
     shakes: Signal<u32>,
-    kbd: Signal<String>,
+    kbd: Memo<String>,
     session_idx: Signal<usize>,
     session_open: Signal<bool>,
 }
@@ -441,51 +459,11 @@ fn greeter(cx: &Cx) {
         phase: cx.signal(Phase::Idle),
         message: cx.signal(String::new()),
         shakes: cx.signal(0),
-        kbd: cx.signal(String::from("US")),
+        kbd: active_layout(cx),
         session_idx: cx.signal(initial_session),
         session_open: cx.signal(false),
     };
     let pending = cx.signal(None::<String>);
-
-    // The standalone Sway session starts with US as its first layout.
-    if on_sway() {
-        cx.sway().on_event(&[SwayEventKind::Input], move |event| {
-            if let Ok(json) = serde_json::from_str::<Value>(&event.data)
-                && json["input"]["type"] == "keyboard"
-                && let Some(name) = json["input"]["xkb_active_layout_name"].as_str()
-            {
-                state.kbd.set(layout_label(name));
-            }
-        });
-    } else {
-        let devices = cx.process(|| ["hyprctl", "devices", "-j"]);
-        let (out, status) = (devices.stdout(), devices.exit_status());
-        cx.effect(move || {
-            if status.get().is_none() {
-                return;
-            }
-            let Ok(json) = out.with(|t| serde_json::from_str::<Value>(t)) else {
-                return;
-            };
-            if let Some(kbds) = json["keyboards"].as_array()
-                && let Some(name) = kbds
-                    .iter()
-                    .find(|k| k["main"].as_bool() == Some(true))
-                    .or_else(|| kbds.first())
-                    .and_then(|k| k["active_keymap"].as_str())
-            {
-                state.kbd.set(layout_label(name));
-            }
-        });
-        cx.hyprland().on_event(move |ev| {
-            if ev.name == "activelayout" {
-                let parts = ev.parse(2);
-                if let Some(name) = parts.get(1) {
-                    state.kbd.set(layout_label(name));
-                }
-            }
-        });
-    }
 
     // Start a greetd session for the detected user right away so the user can type immediately.
     greetd.create_session(&default_user);
@@ -597,12 +575,10 @@ fn greeter(cx: &Cx) {
 }
 
 fn output_size(cx: &Cx, output: &Output) -> Memo<(f32, f32)> {
-    let outputs = cx.outputs();
-    let name = output.name();
+    let info = cx.output_info(output.name());
     cx.memo(move || {
-        outputs.with(|all| {
-            all.iter()
-                .find(|o| o.name == name)
+        info.with(|info| {
+            info.as_ref()
                 .map_or((1920.0, 1080.0), |o| (o.width as f32, o.height as f32))
         })
     })
