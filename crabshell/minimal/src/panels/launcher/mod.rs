@@ -297,25 +297,18 @@ fn row(
   let body = Row::new()
     .align(Align::Center)
     .style(move || {
-      Style::new()
-        .width(WIDTH as f32)
-        .height(ROW)
-        .background(if selected() {
-          p().surface
-        } else {
-          Color::rgba(0, 0, 0, 0)
-        })
+      Style::new().width(WIDTH as f32).height(ROW).background(if selected() {
+        p().surface
+      } else {
+        Color::rgba(0, 0, 0, 0)
+      })
     })
     .child(Row::new().style(move || {
       Style::new()
         .width(2.0)
         .height(ROW)
         .shrink(0.0)
-        .background(if selected() {
-          p().blue
-        } else {
-          Color::rgba(0, 0, 0, 0)
-        })
+        .background(if selected() { p().blue } else { Color::rgba(0, 0, 0, 0) })
     }))
     .child(
       Row::new()
@@ -358,7 +351,11 @@ fn row(
         .child(
           label(
             move || desc.get(),
-            move || text_style(t, theme::FONT_SMALL, p().comment).max_width(140.0).shrink(0.0),
+            move || {
+              text_style(t, theme::FONT_SMALL, p().comment)
+                .max_width(140.0)
+                .shrink(0.0)
+            },
           )
           .visible(move || !desc.get().is_empty()),
         ),

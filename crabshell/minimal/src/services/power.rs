@@ -18,10 +18,14 @@ pub struct Power {
 
 /// Orders available profiles consistently: Battery Saver, Balanced, Performance.
 pub fn ordered_profiles(raw: &[PowerProfile]) -> Vec<PowerProfile> {
-  [PowerProfile::PowerSaver, PowerProfile::Balanced, PowerProfile::Performance]
-    .into_iter()
-    .filter(|p| raw.contains(p))
-    .collect()
+  [
+    PowerProfile::PowerSaver,
+    PowerProfile::Balanced,
+    PowerProfile::Performance,
+  ]
+  .into_iter()
+  .filter(|p| raw.contains(p))
+  .collect()
 }
 
 /// Maps a power profile to the `power-mode.sh` argument (`saver` or `full`).

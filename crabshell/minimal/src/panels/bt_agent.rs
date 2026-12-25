@@ -182,15 +182,12 @@ fn dialog_surface(
     })
     .child(section_header(t, "[BLUETOOTH PAIR]", move || dev_name.get()))
     .child(
-      Column::new()
-        .gap(8)
-        .style(Style::new().padding(14, 16))
-        .child(
-          Text::new(move || subtitle.get())
-            .max_lines(3)
-            .elide(Elide::End)
-            .style(move || text_style(t, theme::FONT_SIZE, p().fg_bright)),
-        ),
+      Column::new().gap(8).style(Style::new().padding(14, 16)).child(
+        Text::new(move || subtitle.get())
+          .max_lines(3)
+          .elide(Elide::End)
+          .style(move || text_style(t, theme::FONT_SIZE, p().fg_bright)),
+      ),
     )
     .child(
       Row::new()

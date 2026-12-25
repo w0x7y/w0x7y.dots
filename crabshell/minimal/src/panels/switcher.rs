@@ -91,7 +91,9 @@ pub fn switcher(cx: &Cx, output: &Output) {
 
       cx.effect(move || {
         let picked = ws.picked().get();
-        let at = ids.with_untracked(|all| picked.and_then(|id| all.iter().position(|x| *x == id))).unwrap_or(0);
+        let at = ids
+          .with_untracked(|all| picked.and_then(|id| all.iter().position(|x| *x == id)))
+          .unwrap_or(0);
         let top = at as f32 * ROW_H;
         let bot = top + ROW_H;
         let cur = scroll_y.get_untracked();
@@ -160,13 +162,7 @@ pub fn switcher(cx: &Cx, output: &Output) {
   );
 }
 
-fn row(
-  cx: &Cx,
-  t: Theme,
-  ws: WindowSwitcher,
-  windows: Memo<Vec<Toplevel>>,
-  id: u64,
-) -> Button {
+fn row(cx: &Cx, t: Theme, ws: WindowSwitcher, windows: Memo<Vec<Toplevel>>, id: u64) -> Button {
   let p = move || t.pal.get();
   let selected = move || ws.picked().get() == Some(id);
   let app = cx.memo(move || {
@@ -184,25 +180,18 @@ fn row(
     Row::new()
       .align(Align::Center)
       .style(move || {
-        Style::new()
-          .width(WIDTH)
-          .height(ROW_H)
-          .background(if selected() {
-            p().surface
-          } else {
-            Color::rgba(0, 0, 0, 0)
-          })
+        Style::new().width(WIDTH).height(ROW_H).background(if selected() {
+          p().surface
+        } else {
+          Color::rgba(0, 0, 0, 0)
+        })
       })
       .child(Row::new().style(move || {
         Style::new()
           .width(2.0)
           .height(ROW_H)
           .shrink(0.0)
-          .background(if selected() {
-            p().blue
-          } else {
-            Color::rgba(0, 0, 0, 0)
-          })
+          .background(if selected() { p().blue } else { Color::rgba(0, 0, 0, 0) })
       }))
       .child(
         Row::new()

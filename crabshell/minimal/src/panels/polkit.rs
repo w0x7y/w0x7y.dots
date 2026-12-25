@@ -130,7 +130,11 @@ fn dialog_surface(
     request.with(|r| match r.as_ref().map(|r| &r.state) {
       Some(AuthState::Asking { message, .. }) => {
         let m = message.trim().trim_end_matches(':').trim();
-        if m.is_empty() { "PASSWORD".into() } else { m.to_ascii_uppercase() }
+        if m.is_empty() {
+          "PASSWORD".into()
+        } else {
+          m.to_ascii_uppercase()
+        }
       }
       _ => "PASSWORD".into(),
     })
@@ -314,7 +318,13 @@ fn dialog_surface(
           tui_button(
             cx,
             t,
-            move || String::from(if checking.get() { "[CHECKING...]" } else { "[AUTHENTICATE]" }),
+            move || {
+              String::from(if checking.get() {
+                "[CHECKING...]"
+              } else {
+                "[AUTHENTICATE]"
+              })
+            },
             move |_| if can_submit() { p().blue } else { p().comment },
           )
           .enabled(can_submit)

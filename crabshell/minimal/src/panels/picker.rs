@@ -56,12 +56,7 @@ pub fn picker(cx: &Cx, output: &Output, panels: Panels) {
     if shown.get() {
       text.set(String::new());
       let cur = walls.current.get_untracked();
-      let idx = all.with_untracked(|items| {
-        items
-          .iter()
-          .position(|p| Some(p) == cur.as_ref())
-          .unwrap_or(0)
-      });
+      let idx = all.with_untracked(|items| items.iter().position(|p| Some(p) == cur.as_ref()).unwrap_or(0));
       picked.set(idx);
     }
   });
@@ -177,25 +172,18 @@ pub fn picker(cx: &Cx, output: &Output, panels: Panels) {
           Row::new()
             .align(Align::Center)
             .style(move || {
-              Style::new()
-                .width(WIDTH as f32)
-                .height(ROW)
-                .background(if selected() {
-                  p().surface
-                } else {
-                  Color::rgba(0, 0, 0, 0)
-                })
+              Style::new().width(WIDTH as f32).height(ROW).background(if selected() {
+                p().surface
+              } else {
+                Color::rgba(0, 0, 0, 0)
+              })
             })
             .child(Row::new().style(move || {
               Style::new()
                 .width(2.0)
                 .height(ROW)
                 .shrink(0.0)
-                .background(if selected() {
-                  p().blue
-                } else {
-                  Color::rgba(0, 0, 0, 0)
-                })
+                .background(if selected() { p().blue } else { Color::rgba(0, 0, 0, 0) })
             }))
             .child(
               Row::new()

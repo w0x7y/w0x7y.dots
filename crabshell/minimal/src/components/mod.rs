@@ -64,11 +64,7 @@ pub fn surface(t: Theme, strong: bool, lit: bool) -> Style {
 }
 
 /// TUI section header row (`[SECTION]` on the left, optional meta on the right).
-pub fn section_header(
-  t: Theme,
-  title: impl IntoProp<String>,
-  meta: impl IntoProp<String>,
-) -> Row {
+pub fn section_header(t: Theme, title: impl IntoProp<String>, meta: impl IntoProp<String>) -> Row {
   let title = title.into_prop().shared();
   let meta = meta.into_prop().shared();
   Row::new()
@@ -114,12 +110,7 @@ pub fn flat_meter(
 }
 
 /// Text-only flat action button (zero hover box or capsule chrome).
-pub fn tui_button(
-  _cx: &Cx,
-  t: Theme,
-  text: impl IntoProp<String>,
-  fg: impl Fn(bool) -> Color + 'static,
-) -> Button {
+pub fn tui_button(_cx: &Cx, t: Theme, text: impl IntoProp<String>, fg: impl Fn(bool) -> Color + 'static) -> Button {
   Button::new(label(text, move || text_style(t, theme::FONT_SMALL, fg(false))))
     .style(Style::new().height(30.0).padding(0, 10).radius(0.0))
     .cursor(CursorShape::Pointer)

@@ -114,38 +114,33 @@ pub fn control_center(cx: &Cx, output: &Output, panels: Panels) {
       .children_keyed(
         move || if drawer.get() == Drawer::Wifi { vec![()] } else { vec![] },
         |()| 0_u8,
-        move |cx, _| {
-          drawers::wifi_drawer(
-            cx,
-            INNER,
-            max_drawer_h,
-            wifi_asking,
-            wifi_password,
-            pw_animating,
-          )
-        },
+        move |cx, _| drawers::wifi_drawer(cx, INNER, max_drawer_h, wifi_asking, wifi_password, pw_animating),
       );
 
     let bt_drawer_slot = Column::new()
       .visible(move || drawer.get() == Drawer::Bluetooth)
       .children_keyed(
-        move || if drawer.get() == Drawer::Bluetooth { vec![()] } else { vec![] },
-        |()| 0_u8,
-        move |cx, _| {
-          drawers::bluetooth_drawer(
-            cx,
-            INNER,
-            max_drawer_h,
-            bt_scanning,
-            bt_active,
-          )
+        move || {
+          if drawer.get() == Drawer::Bluetooth {
+            vec![()]
+          } else {
+            vec![]
+          }
         },
+        |()| 0_u8,
+        move |cx, _| drawers::bluetooth_drawer(cx, INNER, max_drawer_h, bt_scanning, bt_active),
       );
 
     let audio_drawer_slot = Column::new()
       .visible(move || drawer.get() == Drawer::Audio)
       .children_keyed(
-        move || if drawer.get() == Drawer::Audio { vec![()] } else { vec![] },
+        move || {
+          if drawer.get() == Drawer::Audio {
+            vec![()]
+          } else {
+            vec![]
+          }
+        },
         |()| 0_u8,
         move |cx, _| drawers::audio_drawer(cx, INNER, max_drawer_h),
       );
@@ -234,7 +229,13 @@ pub fn control_center(cx: &Cx, output: &Output, panels: Panels) {
         cx,
         t,
         "NIGHT",
-        move || if night.get() { format!("{KELVIN}K") } else { String::new() },
+        move || {
+          if night.get() {
+            format!("{KELVIN}K")
+          } else {
+            String::new()
+          }
+        },
         move || if night.get() { "[ON]" } else { "[OFF]" }.into(),
         move || night.get(),
         || true,
@@ -252,10 +253,7 @@ pub fn control_center(cx: &Cx, output: &Output, panels: Panels) {
         session::toggle_theme,
         None,
       ))
-      .child_when(
-        move || p_svc.available.get(),
-        move |cx| power_plan_row(cx, t, p_svc),
-      )
+      .child_when(move || p_svc.available.get(), move |cx| power_plan_row(cx, t, p_svc))
       .child(vol_row)
       .child(audio_drawer_slot)
       .child(actions_row)
@@ -357,42 +355,47 @@ fn power_plan_row(_cx: &Cx, t: Theme, p_svc: power::Power) -> Row {
     .child(label("POWER", move || {
       text_style(t, theme::FONT_SIZE, p().muted).width(58.0)
     }))
-    .child(Row::new().align(Align::Center).style(Style::new().grow(1.0)).children_keyed(
-      move || profiles.get(),
-      |prof| match prof {
-        PowerProfile::PowerSaver => 0_u8,
-        PowerProfile::Balanced => 1_u8,
-        PowerProfile::Performance => 2_u8,
-        _ => 3_u8,
-      },
-      move |_cx, prof| {
-        let prof = prof.get_untracked();
-        let is_on = move || active.get() == Some(prof);
-        let name = power::label_for(prof);
-        Button::new(label(
-          move || if is_on() { format!("[{name}]") } else { name.to_owned() },
-          move || {
-            let color = if is_on() {
-              match prof {
-                PowerProfile::PowerSaver => p().green,
-                PowerProfile::Performance => p().yellow,
-                _ => p().blue,
-              }
-            } else {
-              p().comment
-            };
-            let mut st = text_style(t, theme::FONT_SMALL, color);
-            if is_on() {
-              st = st.font(theme::font(theme::FONT_SMALL).weight(theme::DEMI_BOLD));
-            }
-            st
+    .child(
+      Row::new()
+        .align(Align::Center)
+        .style(Style::new().grow(1.0))
+        .children_keyed(
+          move || profiles.get(),
+          |prof| match prof {
+            PowerProfile::PowerSaver => 0_u8,
+            PowerProfile::Balanced => 1_u8,
+            PowerProfile::Performance => 2_u8,
+            _ => 3_u8,
           },
-        ))
-        .style(Style::new().grow(1.0).basis(0.0).height(40.0).radius(0.0))
-        .cursor(CursorShape::Pointer)
-        .on_click(move |cx| p_svc.set(cx, prof))
-      },
-    ))
+          move |_cx, prof| {
+            let prof = prof.get_untracked();
+            let is_on = move || active.get() == Some(prof);
+            let name = power::label_for(prof);
+            Button::new(label(
+              move || if is_on() { format!("[{name}]") } else { name.to_owned() },
+              move || {
+                let color = if is_on() {
+                  match prof {
+                    PowerProfile::PowerSaver => p().green,
+                    PowerProfile::Performance => p().yellow,
+                    _ => p().blue,
+                  }
+                } else {
+                  p().comment
+                };
+                let mut st = text_style(t, theme::FONT_SMALL, color);
+                if is_on() {
+                  st = st.font(theme::font(theme::FONT_SMALL).weight(theme::DEMI_BOLD));
+                }
+                st
+              },
+            ))
+            .style(Style::new().grow(1.0).basis(0.0).height(40.0).radius(0.0))
+            .cursor(CursorShape::Pointer)
+            .on_click(move |cx| p_svc.set(cx, prof))
+          },
+        ),
+    )
 }
 
 fn power_row(cx: &Cx, t: Theme, armed: Signal<Option<&'static str>>, disarm: Timer) -> Row {
@@ -441,12 +444,7 @@ fn power_row(cx: &Cx, t: Theme, armed: Signal<Option<&'static str>>, disarm: Tim
   )
 }
 
-fn flush_button(
-  _cx: &Cx,
-  t: Theme,
-  text: impl IntoProp<String>,
-  fg: impl Fn(bool) -> Color + 'static,
-) -> Button {
+fn flush_button(_cx: &Cx, t: Theme, text: impl IntoProp<String>, fg: impl Fn(bool) -> Color + 'static) -> Button {
   Button::new(label(text, move || text_style(t, theme::FONT_SMALL, fg(false))))
     .style(Style::new().grow(1.0).basis(0.0).height(40.0).radius(0.0))
     .cursor(CursorShape::Pointer)

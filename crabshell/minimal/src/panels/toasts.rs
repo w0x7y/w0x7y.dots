@@ -27,13 +27,11 @@ pub fn toasts(cx: &Cx, output: &Output) -> PanelWindow {
     .width(WIDTH as u32)
     .fit_content(true)
     .mask_content(true)
-    .child(
-      Column::new().gap(6).children_keyed(
-        move || popups.get(),
-        |n: &Notification| n.id,
-        move |cx, n| toast(cx, t, n),
-      ),
-    )
+    .child(Column::new().gap(6).children_keyed(
+      move || popups.get(),
+      |n: &Notification| n.id,
+      move |cx, n| toast(cx, t, n),
+    ))
 }
 
 fn toast(cx: &Cx, t: Theme, n: Memo<Notification>) -> Button {
@@ -48,13 +46,16 @@ fn toast(cx: &Cx, t: Theme, n: Memo<Notification>) -> Button {
   let p = move || t.pal.get();
 
   let held = notifs.clone();
-  cx.on_change(move || Some(hovered.get()), move |_, on| {
-    if !on {
-      held.restart_popup(id);
-    }
-    remaining.set(1.0);
-    held.hold_popup(id, *on);
-  });
+  cx.on_change(
+    move || Some(hovered.get()),
+    move |_, on| {
+      if !on {
+        held.restart_popup(id);
+      }
+      remaining.set(1.0);
+      held.hold_popup(id, *on);
+    },
+  );
 
   // Drain the top fuse toward `[*]` while this toast is auto-archiving.
   let timed = notifs.clone();
@@ -113,10 +114,7 @@ fn toast(cx: &Cx, t: Theme, n: Memo<Notification>) -> Button {
             text_style(t, theme::FONT_TINY, c)
           },
         ))
-        .child(
-          tui_button(cx, t, "[x]", move |_| p().comment)
-            .on_click(move |_| dismiss.dismiss(id)),
-        ),
+        .child(tui_button(cx, t, "[x]", move |_| p().comment).on_click(move |_| dismiss.dismiss(id))),
     );
 
   let summary = Text::new(move || n.get().summary)

@@ -17,7 +17,5 @@ pub fn dashboard(cx: &Cx, output: &Output, panels: Panels) {
     pad: 0,
     ..PanelShell::new(Panel::Dash, WIDTH)
   };
-  shell.build(cx, output, panels, move |cx, _shell| {
-    system::section(cx, WIDTH as f32)
-  });
+  shell.build(cx, output, panels, move |cx, _shell| system::section(cx, WIDTH as f32));
 }

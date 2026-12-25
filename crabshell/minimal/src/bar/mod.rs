@@ -84,12 +84,10 @@ pub fn bar(cx: &Cx, output: &Output) -> PanelWindow {
     let sway = cx.sway();
     let workspaces = sway.workspaces();
     let occupied = sway.occupied_workspaces();
-    let occupied_nums = cx.memo(move || {
-      occupied.with(|all| all.iter().filter_map(|name| sway_ws_num(name)).collect::<Vec<_>>())
-    });
-    let focused = cx.memo(move || {
-      workspaces.with(|all| all.iter().find(|w| w.focused).and_then(|w| sway_ws_num(&w.name)))
-    });
+    let occupied_nums =
+      cx.memo(move || occupied.with(|all| all.iter().filter_map(|name| sway_ws_num(name)).collect::<Vec<_>>()));
+    let focused =
+      cx.memo(move || workspaces.with(|all| all.iter().find(|w| w.focused).and_then(|w| sway_ws_num(&w.name))));
     (occupied_nums, focused)
   } else {
     let workspaces = cx.hyprland().workspaces();
@@ -276,7 +274,12 @@ pub fn bar(cx: &Cx, output: &Output) -> PanelWindow {
 
   // 35px flush strip + 1px bottom hairline = 36px top bar
   let content = Column::new()
-    .style(move || Style::new().grow(1.0).height(theme::ISLAND_HEIGHT as f32).background(p().mantle))
+    .style(move || {
+      Style::new()
+        .grow(1.0)
+        .height(theme::ISLAND_HEIGHT as f32)
+        .background(p().mantle)
+    })
     .child(strip)
     .child(Row::new().style(move || Style::new().height(1.0).shrink(0.0).background(p().line)));
 

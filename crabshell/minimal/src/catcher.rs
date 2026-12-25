@@ -24,14 +24,12 @@ pub fn catcher(cx: &Cx, output: &Output, _panels: Panels) {
         _ => Some(Region::rect(0, theme::BAR_ZONE, u32::MAX / 2, u32::MAX / 2)),
       })
       .child(
-        Button::new(
-          Row::new().style(move || {
-            Style::new()
-              .width(size.get().0)
-              .height(size.get().1)
-              .background(Color::rgba(0, 0, 0, 0))
-          }),
-        )
+        Button::new(Row::new().style(move || {
+          Style::new()
+            .width(size.get().0)
+            .height(size.get().1)
+            .background(Color::rgba(0, 0, 0, 0))
+        }))
         .cursor(CursorShape::Default)
         .enabled(move || !ui.is_open(Panel::None))
         .on_any_press(move |_, _| ui.close()),

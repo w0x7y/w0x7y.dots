@@ -106,11 +106,7 @@ impl PanelShell {
     let body_rect = cx.signal(Rect::new(0.0, 0.0, 0.0, 0.0));
     let screen = screen_size(cx, output);
     let panel_w = move || {
-      if full_width {
-        screen.get().0
-      } else {
-        width as f32
-      }
+      if full_width { screen.get().0 } else { width as f32 }
     };
     let full_h = move || (body_rect.get().height + pad * 2.0).max(1.0);
     let surface_h = move || match max_height {

@@ -100,7 +100,6 @@ impl Notifs {
       })
     })
   }
-
 }
 
 /// Focuses the open window that sent `n`. Returns `true` if one was activated.

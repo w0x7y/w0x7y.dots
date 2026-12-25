@@ -157,11 +157,7 @@ fn view(cx: &Cx, output: &Output, lock: Lock, submit: Rc<dyn Fn()>) -> Stack {
 
   let masked = cx.memo(move || {
     let n = lock.text.with(|t| t.chars().count()).min(14);
-    if n == 0 {
-      String::new()
-    } else {
-      "*".repeat(n)
-    }
+    if n == 0 { String::new() } else { "*".repeat(n) }
   });
 
   let kbd_btn = Button::new(label(
@@ -237,7 +233,12 @@ fn view(cx: &Cx, output: &Output, lock: Lock, submit: Rc<dyn Fn()>) -> Stack {
 
   let content = Column::new()
     .align(Align::Center)
-    .style(move || Style::new().width(size.get().0).height(size.get().1).background(p().mantle))
+    .style(move || {
+      Style::new()
+        .width(size.get().0)
+        .height(size.get().1)
+        .background(p().mantle)
+    })
     .child(Row::new().style(Style::new().height(190.0)))
     .child(boxed(
       180.0,
@@ -246,8 +247,7 @@ fn view(cx: &Cx, output: &Output, lock: Lock, submit: Rc<dyn Fn()>) -> Stack {
     ))
     .child(Row::new().style(Style::new().height(14.0)))
     .child(
-      Text::new(move || clock.get().strftime("%A, %-d %B").to_string())
-        .style(move || text_style(t, 22.0, p().muted)),
+      Text::new(move || clock.get().strftime("%A, %-d %B").to_string()).style(move || text_style(t, 22.0, p().muted)),
     )
     .child(Spacer::new())
     .child(lower)

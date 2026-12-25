@@ -32,13 +32,7 @@ pub fn value_slider(cx: &Cx, s: ValueSlider) -> (Slider, Memo<f32>) {
     .step(1.0)
     .wheel_step(5.0)
     .transition(move || Transition::new(0))
-    .style(move || {
-      Style::new()
-        .height(8.0)
-        .radius(0.0)
-        .grow(1.0)
-        .background(p().overlay)
-    })
+    .style(move || Style::new().height(8.0).radius(0.0).grow(1.0).background(p().overlay))
     .fill_style(move || {
       Style::new()
         .radius(0.0)
@@ -55,12 +49,7 @@ pub fn value_slider(cx: &Cx, s: ValueSlider) -> (Slider, Memo<f32>) {
 }
 
 /// Text-labeled flat slider row (`LABEL  [====---]  65%`) for the TUI Control Center.
-pub fn tui_slider_row(
-  cx: &Cx,
-  tag: &'static str,
-  slider: ValueSlider,
-  on_tag: Option<Rc<dyn Fn(&Cx)>>,
-) -> Row {
+pub fn tui_slider_row(cx: &Cx, tag: &'static str, slider: ValueSlider, on_tag: Option<Rc<dyn Fn(&Cx)>>) -> Row {
   let t = Theme::get(cx);
   let p = move || t.pal.get();
   let dim = slider.dim.clone();
@@ -125,7 +114,11 @@ pub fn slider_row(
       26.0,
       label(
         move || format!("{}%", current.get().round()),
-        move || text_style(t, theme::FONT_SMALL, p().muted).width(46.0).text_align(TextAlign::End),
+        move || {
+          text_style(t, theme::FONT_SMALL, p().muted)
+            .width(46.0)
+            .text_align(TextAlign::End)
+        },
       ),
     ))
 }

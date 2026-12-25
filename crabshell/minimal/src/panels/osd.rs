@@ -56,9 +56,8 @@ pub fn osd(cx: &Cx, output: &Output) -> PanelWindow {
     .align(Align::Center)
     .style(Style::new().width(WIDTH - 28.0))
     .child(
-      Text::new(move || String::from(if dim() { "MUTE" } else { "VOL" })).style(move || {
-        text_style(t, theme::FONT_SIZE, if dim() { p().comment } else { p().blue }).width(46.0)
-      }),
+      Text::new(move || String::from(if dim() { "MUTE" } else { "VOL" }))
+        .style(move || text_style(t, theme::FONT_SIZE, if dim() { p().comment } else { p().blue }).width(46.0)),
     )
     .child(flat_meter(
       t,
