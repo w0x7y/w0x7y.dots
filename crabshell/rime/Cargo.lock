@@ -128,7 +128,6 @@ checksum = "43b32313e937c8721c9d17ee9bf60699a6402b4b7c2cb6ac1bee0ffcaa4b4e5e"
 dependencies = [
  "async-task",
  "bitflags",
- "nix",
  "polling",
  "rustix",
  "slab",
@@ -204,9 +203,9 @@ dependencies = [
 
 [[package]]
 name = "crabshell"
-version = "1.1.0"
+version = "1.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3a9b34bcc0b6bad64a029bb46f99d1cc6678a083db508e663ed3187278345b26"
+checksum = "632270c72b5d3dc3b627c385273b36ff2c2117b8fb75595c25845fe84c203b60"
 dependencies = [
  "calloop",
  "crabshell-reactive",
@@ -215,6 +214,7 @@ dependencies = [
  "crabshell-ui",
  "crabshell-wayland",
  "jiff",
+ "rustix",
  "serde",
  "serde_json",
  "signal-hook",
@@ -224,9 +224,9 @@ dependencies = [
 
 [[package]]
 name = "crabshell-reactive"
-version = "1.1.0"
+version = "1.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cf846a3da032e7e60f43c5392f05412e2b604dc80ffc6f85592438e18fa0f8cd"
+checksum = "0a1dade8624aab91f9ae8d961afadda8d4a20bfa16be3e29a8d899a187b005dc"
 dependencies = [
  "slotmap",
  "tracing",
@@ -234,9 +234,9 @@ dependencies = [
 
 [[package]]
 name = "crabshell-render"
-version = "1.1.0"
+version = "1.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9644ae52316eb0324035e34d24dd77e1b30f5649ea4d32c2c6a24b38e360606d"
+checksum = "bfca98ff2a3f7aad1f4a453f5a352d2563c2f41dd575320ce49566561650394c"
 dependencies = [
  "crabshell-ui",
  "frus-cosmic-text",
@@ -254,9 +254,9 @@ dependencies = [
 
 [[package]]
 name = "crabshell-services"
-version = "1.1.0"
+version = "1.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1d1ea9f7808a0ee89306bb2e1e889f90d730f4ead538d69575bc14c391d2bfe2"
+checksum = "ed00c11274c621e3fc3e14c4c5f45404450ff3ec2ebf1e06772195f267ea28e3"
 dependencies = [
  "calloop",
  "crabshell-reactive",
@@ -275,9 +275,9 @@ dependencies = [
 
 [[package]]
 name = "crabshell-ui"
-version = "1.1.0"
+version = "1.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9ce9bfd873000591fbaf924fbec3506c937b21137e66f4133b04922721d8766f"
+checksum = "346e4d6c646ba6b2515dfbff15fb4713c928013c7fcbcef186de5940dabacf0e"
 dependencies = [
  "crabshell-reactive",
  "fontconfig",
@@ -290,9 +290,9 @@ dependencies = [
 
 [[package]]
 name = "crabshell-wayland"
-version = "1.1.0"
+version = "1.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5ba41cfc83f6d61791d8485aadf1ca71d5aea279a41ace5f80ddc4c0a0ae869a"
+checksum = "da478892ec377e3513d33a2b81e52e8dd376ee8781d47c144cc27a59feed8625"
 dependencies = [
  "calloop",
  "crabshell-reactive",
@@ -1796,19 +1796,7 @@ checksum = "9261c4c33832b1ab2d4467efefbcb48b616461db0bc85dbbb398ef8058d71e77"
 dependencies = [
  "log",
  "pin-project-lite",
- "tracing-attributes",
  "tracing-core",
-]
-
-[[package]]
-name = "tracing-attributes"
-version = "0.1.32"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a1bf18edb3c3149ac77584ae2b04ad490ff938f9acf35a61296cf105509fef64"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 3.0.10",
 ]
 
 [[package]]
