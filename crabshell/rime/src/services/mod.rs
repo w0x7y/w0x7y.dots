@@ -90,7 +90,7 @@ impl Services {
       net: net::Net::new(cx),
       notifs: notifs::Notifs::new(cx),
       power: power::Power::new(cx),
-      night: cx.signal(false),
+      night: cx.session_state("night light", false),
       walls: walls::Walls::new(cx),
       weather_location: cx.saved_state("weather_location", String::from(weather::UNSET)),
     };

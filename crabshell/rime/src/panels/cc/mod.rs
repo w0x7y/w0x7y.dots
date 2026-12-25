@@ -67,8 +67,6 @@ pub fn control_center(cx: &Cx, output: &Output, panels: Panels) {
   let armed = cx.signal(None::<&'static str>);
   let disarm = cx.after(Duration::from_millis(2500), move || armed.set(None)).stopped();
   let drawer = cx.signal(Drawer::None);
-  // a screenshot waiting for the panel's surface to leave the screen
-  let shoot = cx.signal(false);
   let wifi_asking: Signal<Option<WifiNetwork>> = cx.signal(None);
   let wifi_password = cx.signal(String::new());
   cx.effect(move || {
@@ -121,15 +119,8 @@ pub fn control_center(cx: &Cx, output: &Output, panels: Panels) {
         move || power.available.get(),
         move |cx| staged(cx, shell, 8, power_plan_row(cx)),
       )
-      .child(staged(cx, shell, 9, pills(cx, shoot)))
+      .child(staged(cx, shell, 9, pills(cx, shell)))
       .child(staged(cx, shell, 10, session_row(cx, armed, disarm)))
-  });
-  let root = cx.clone();
-  cx.effect(move || {
-    if shoot.get() && !opened.surface.get() {
-      shoot.set(false);
-      session::screenshot(&root, false);
-    }
   });
   cx.effect(move || {
     if !opened.shown.get() {
@@ -867,7 +858,7 @@ fn pill(cx: &Cx, code: u32, text: impl Fn() -> String + 'static, click: impl Fn(
   .on_click(click)
 }
 
-fn pills(cx: &Cx, shoot: Signal<bool>) -> Row {
+fn pills(cx: &Cx, shell: Shell) -> Row {
   let (t, ui) = (Theme::get(cx), Ui::get(cx));
   Row::new()
     .gap(10)
@@ -881,9 +872,12 @@ fn pills(cx: &Cx, shoot: Signal<bool>) -> Row {
       cx,
       0xF0E51,
       || "Screenshot".into(),
-      move |_| {
-        shoot.set(true);
-        ui.close();
+      move |cx| {
+        // a second click while the panel folds away takes no second shot
+        if shell.shown.get_untracked() {
+          ui.close();
+          cx.after_hidden(shell.surface, |cx| session::screenshot(cx, false));
+        }
       },
     ))
     .child(pill(
