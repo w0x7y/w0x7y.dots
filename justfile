@@ -17,7 +17,7 @@ status:
 use name:
   @"{{layout}}" use "{{name}}"
 
-# Swap a single app (hyprland, crabshell, kitty, tmux, vis, nvim, vesktop, librewolf)
+# Swap a single app (hyprland, sway, crabshell, kitty, tmux, vis, nvim, vesktop, librewolf)
 swap app name:
   @"{{layout}}" swap "{{app}}" "{{name}}"
 

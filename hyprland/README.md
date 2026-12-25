@@ -85,7 +85,7 @@ config/variables.lua          default apps, monitor name, workspace count
 config/monitors.lua           monitor mode and scale
 config/workspaces.lua         persistent workspaces 1-5 and gaming
 config/inputs.lua             keyboard layout (us,il), repeat rate, flat mouse
-config/misc.lua               dwindle, swallowing, direct scanout, xwayland
+config/misc.lua               dwindle, swallowing, lock screen crash recovery, direct scanout, xwayland
 config/binds.lua              keybinds and crabshell IPC calls
 config/windowrules.lua        gaming, floating modals, crabshell blur
 config/autostart.lua          xhost rule for root XWayland apps

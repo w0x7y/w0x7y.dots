@@ -12,7 +12,7 @@ just install-greeter sway
 
 use `just install-greeter hyprland` for Hyprland. the recipe builds as your user, then runs `sudo ./install.sh` with the selected compositor. this replaces the system greetd config and binaries without restarting your session. `just link` separately links the source directory, moving an existing local directory to `~/.config/crabshell-greeter.backup.*` first.
 
-`install.sh` detects your username from `SUDO_USER` (falling back to the first regular login user in `/etc/passwd`), backs up `/etc/greetd/config.toml`, installs `/usr/local/bin/rime-greeter`, `/usr/local/bin/rime-greeter-session`, `/etc/greetd/rime-greeter-hyprland.lua` `/etc/greetd/rime-greeter-sway.conf` and `/etc/greetd/config.toml`, and sets `/var/cache/rime-greeter` to `775 <user>:<greeter group>` so user scripts can update `variant` and `layout` later without `sudo`. it runs the greeter as the `greeter` user (Arch) or `greetd` (Gentoo) and keeps the `vt` from your current greetd config, so Gentoo stays on vt 7 next to its tty1-6 gettys.
+`install.sh` detects your username from `SUDO_USER` (falling back to the first regular login user in `/etc/passwd`), backs up `/etc/greetd/config.toml`, installs `/usr/local/bin/rime-greeter`, `/usr/local/bin/rime-greeter-session`, `/etc/greetd/rime-greeter-hyprland.lua`, `/etc/greetd/rime-greeter-sway.conf` and `/etc/greetd/config.toml`, and sets `/var/cache/rime-greeter` to `775 <user>:<greeter group>` so user scripts can update `variant` and `layout` later without `sudo`. it runs the greeter as the `greeter` user (Arch) or `greetd` (Gentoo) and keeps the `vt` from your current greetd config, so Gentoo stays on vt 7 next to its tty1-6 gettys.
 
 ### what's in it
 
@@ -29,7 +29,7 @@ use `just install-greeter hyprland` for Hyprland. the recipe builds as your user
 
 ```text
 src/main.rs                greetd IPC client, session discovery, rime and minimal UIs
-Cargo.toml / Cargo.lock    rime-greeter crate (crabshell 0.16.2)
+Cargo.toml / Cargo.lock    rime-greeter crate (crabshell 1.4)
 install.sh                 one-time root installer for binary, greetd config and cache dir
 greetd-config.toml         /etc/greetd/config.toml running rime-greeter-session on vt 1
 rime-greeter-session       sets up XDG_RUNTIME_DIR and launches sway or start-hyprland

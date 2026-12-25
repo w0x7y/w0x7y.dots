@@ -4,7 +4,7 @@ two Rust Wayland desktop shells built on `crabshell`: `rime` (floating frosted-g
 
 ### install
 
-needs `crabshell` installed (on `$PATH` or `~/.cargo/bin/crabshell`), a Rust toolchain, and the fonts for the layouts you use (`Maple Mono NF` for `rime`, `IosevkaTerm Nerd Font Mono` for `minimal`). until crabshell 1.4.0 is out, `minimal` builds against its `main` branch.
+needs `crabshell` 1.4 or newer installed (on `$PATH` or `~/.cargo/bin/crabshell`), a Rust toolchain, and the fonts for the layouts you use (`Maple Mono NF` for `rime`, `IosevkaTerm Nerd Font Mono` for `minimal`).
 
 switch shells with the repo layout script:
 
@@ -29,7 +29,7 @@ dots-layout swap crabshell minimal
 | control center | volume/mic/app sliders, Wi-Fi/Bluetooth drawers, theme toggle, wallpaper button, 5-button power row | compact 320px panel, inline sliders, Wi-Fi/Bluetooth drawers, `DARK`/`LIGHT` toggle, `OUT`/`REB`/`OFF` |
 | launchers | glass app/clipboard/calc launcher, visual thumbnail `Alt+Tab` switcher, slanted wallpaper picker | 440px app/clipboard/wallpaper launchers (no counts or descriptions), 164px app-name-only `Alt+Tab` switcher |
 | wallpapers | `~/Pictures/Wallpapers/rime/` with 1080p JPEG previews | `~/Pictures/Wallpapers/minimal/` rendered losslessly |
-| lock screen | blurred wallpaper, glass avatar and password pill | flat `mantle` backdrop, Rime-aligned vertical rhythm, floating 190x34 transparent password input with inline keyboard layout, locks again if the shell crashes while locked |
+| lock screen | blurred wallpaper, glass avatar and password pill, locks again if the shell crashes while locked | flat `mantle` backdrop, Rime-aligned vertical rhythm, floating 190x34 transparent password input with inline keyboard layout, locks again if the shell crashes while locked |
 
 ### ipc
 
@@ -53,13 +53,13 @@ rime/                   frosted-glass shell crate
   src/bar/              workspaces, now_playing, clock, status + tray islands
   src/components/       island, panel_shell, shadow and glass surface helpers
   src/panels/           dash, cc, notif_center, toasts, launcher, picker, switcher, osd, lock, polkit, bt_agent
-  src/services/         audio, bt, kbd, media, net, notifs, session, walls, weather
+  src/services/         audio, battery, brightness, bt, kbd, media, net, notifs, power, session, walls, weather
   src/theme.rs          rime / rime-frost palette (0.62 / 0.66 glass) and springs
 minimal/                flat 0px text-first shell crate
   src/bar/mod.rs        flush top bar, -/*/! indicator, workspaces, clock, text tray, status
   src/components/       flat panel shell and helpers
   src/panels/           dash, cc, notif_center, toasts, launcher, picker, switcher, osd, lock, polkit, bt_agent
-  src/services/         audio, bt, kbd, net, notifs, session, walls, weather
+  src/services/         audio, battery, bt, kbd, net, notifs, power, session, walls, weather
   src/theme.rs          opaque flat rime / rime-frost palette and IosevkaTerm metrics
 ```
 

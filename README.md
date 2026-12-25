@@ -14,7 +14,7 @@ cd w0x7y.dots
 just link
 ```
 
-`just link` (or `./scripts/layout.sh link`) symlinks all configs (`hyprland`, `crabshell`, `crabshell-greeter`, `kitty`, `ghostty`, `tmux`, `fish`, `nvim`, `vis`, `vesktop`, `librewolf`) into `~/.config/` and installs `~/.local/bin/dots-layout`.
+`just link` (or `./scripts/layout.sh link`) symlinks all configs (`hyprland` or `sway`, `crabshell`, `crabshell-greeter`, `kitty`, `ghostty`, `tmux`, `fish`, `nvim`, `vis`, `vesktop`, `librewolf`) into `~/.config/` and installs `~/.local/bin/dots-layout`.
 
 for `vis`, also follow its [install instructions](vis/#install) to clone `vis-plug` and build the tree-sitter module. for [crabshell-greeter](crabshell-greeter/), run `just install-greeter sway` or `just install-greeter hyprland` once, including when upgrading an older greeter. Zed and VSCodium stay manual merges (see below). each readme lists its own dependencies.
 
@@ -55,6 +55,7 @@ for Zed and VSCodium, merge the settings and keybinding overrides into your exis
 ### what's in it
 
 ~ [hyprland](hyprland/), native Lua Hyprland config split by topic, with `rime` and `minimal` layouts, dark/light switcher and screenshot helper\
+~ [sway](sway/), `rime` and `minimal` layouts for borders, gaps, corners and effects, to include from your own SwayFX config\
 ~ [crabshell](crabshell/), two Rust Wayland desktop shells (`rime` frosted glass islands and `minimal` flat text-first bar) with shared IPC and dark/light state\
 ~ [crabshell-greeter](crabshell-greeter/), `greetd` Wayland login screen that follows the active `rime`/`minimal` layout and dark/light variant, with a session picker\
 ~ [kitty](kitty/), default terminal with auto dark/light themes, 0.62 glass in `rime` and 0.92 in `minimal`\
@@ -72,6 +73,7 @@ for Zed and VSCodium, merge the settings and keybinding overrides into your exis
 scripts/layout.sh  layout switcher (linked as ~/.local/bin/dots-layout)
 justfile           just wrapper for scripts/layout.sh
 hyprland/          Hyprland Lua config, layouts and theme/screenshot scripts
+sway/              SwayFX layouts
 crabshell/         rime and minimal Wayland shells in Rust
 crabshell-greeter/ greetd login screen (follows active layout and dark/light variant)
 kitty/             Kitty config, auto themes and layouts
