@@ -45,6 +45,7 @@ plug.init({
   { "w0x7y/vis-smartindent" },
   { "w0x7y/vis-diredit", alias = "diredit" },
   { "w0x7y/vis-statusbar", alias = "statusbar" },
+  { "w0x7y/vis-lazygit", alias = "lazygit" },
 }, true)
 
 local gitsigns = plug.plugins.gitsigns
@@ -56,6 +57,11 @@ guides.opacity = 0.35 -- stock vis: 0 = invisible, 1 = solid; set guides.backgro
 
 local statusbar = plug.plugins.statusbar
 statusbar.mode = "hide" -- "hide", "blank" (no height shift), or "style" (uses .inactive / .active)
+
+local lazygit = plug.plugins.lazygit
+if ok_layout and type(vis_layout) == "table" and vis_layout.rounded == false then
+  lazygit.border = "single"
+end
 
 -- The cursor line's last commit after its end, on unless <leader>tb turned it off
 local blame_state = (os.getenv("XDG_STATE_HOME") or os.getenv("HOME") .. "/.local/state") .. "/vis/blame"

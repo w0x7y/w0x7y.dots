@@ -8,9 +8,9 @@ a removed line (red), a changed line (blue) and three new lines (green) since th
 
 ### install
 
-needs vis `0.9` or a later git build, `git`, `fd`, `fzf`, a C compiler, `libtree-sitter` and the Lua headers matching your vis build. the cursor shapes need a build after `0.9`. the inline blame and diagnostics, and the completion and definition popups use `win:text_pos`. on arch, build it from [vis-plugins-w0x7y's PKGBUILD](https://github.com/w0x7y/vis-plugins-w0x7y/blob/main/pkgbuild/PKGBUILD) (`makepkg -si`), which replaces `vis`. on gentoo, emerge `app-editors/vis::w0x7y` from [its overlay](https://github.com/w0x7y/vis-plugins-w0x7y/tree/main/gentoo). both also build in vis-cursorshape's patch, which keeps the cursor from flickering through the line numbers while vis draws
+needs vis `0.9` or a later git build, `git`, `lazygit`, `fd`, `fzf`, a C compiler, `libtree-sitter`, `libvterm` and the Lua headers matching your vis build. the cursor shapes need a build after `0.9`. the inline blame and diagnostics, and the completion, definition and lazygit popups use `win:text_pos`. on arch, build it from [vis-plugins-w0x7y's PKGBUILD](https://github.com/w0x7y/vis-plugins-w0x7y/blob/main/pkgbuild/PKGBUILD) (`makepkg -si`), which replaces `vis`. on gentoo, emerge `app-editors/vis::w0x7y` from [its overlay](https://github.com/w0x7y/vis-plugins-w0x7y/tree/main/gentoo). both also build in vis-cursorshape's patch, which keeps the cursor from flickering through the line numbers while vis draws
 
-windows open side by side by default. on stock vis, indent guides shade a cell with a muted rime color, `<C-space>` opens the completion picker in `fzf` (falling back to `vis-menu`), and `K` opens a definition or hover preview using the current window layout.
+windows open side by side by default. on stock vis, indent guides shade a cell with a muted rime color, `<C-space>` opens the completion picker in `fzf` (falling back to `vis-menu`), `K` opens a definition or hover preview using the current window layout and `<leader>gg` opens lazygit in a tmux popup or fullscreen via `:!`.
 
 ```sh
 git clone https://github.com/w0x7y/w0x7y.dots
@@ -25,7 +25,7 @@ make -C "$VIS_CONFIG/plugins/vis-ts-highlight"
 
 `just link` symlinks `visrc.lua`, `config/`, `themes/`, `lexers/`, `layouts/` and the bundled plugins into `$VIS_CONFIG` while keeping `vis-plug/` and compiled `vis-ts-highlight/ts.so` local. back up your current config first if you've edited it locally.
 
-vis-plug clones vis-gitsigns, vis-indent-guides, vis-cursorshape, vis-smartindent, vis-diredit and vis-statusbar on first launch. use `:plug-list` to see their checkouts and `:plug-outdated` / `:plug-update` to check for or apply updates. the other plugins load from the copies bundled here.
+vis-plug clones vis-gitsigns, vis-indent-guides, vis-cursorshape, vis-smartindent, vis-diredit, vis-statusbar and vis-lazygit on first launch. build the floating lazygit helper once after first launch (`make -C "${VIS_PLUG_HOME:-${XDG_CACHE_HOME:-$HOME/.cache}/vis-plug}/plugins/vis-lazygit"`). use `:plug-list` to see their checkouts and `:plug-outdated` / `:plug-update` to check for or apply updates. the other plugins load from the copies bundled here.
 
 language servers and formatters run from `$PATH`. `vis-ts-highlight` reuses neovim's installed parsers and queries automatically if present, and falls back to vis's lpeg lexers otherwise
 
@@ -44,6 +44,8 @@ leader is `<space>`
 | `grn` | rename |
 | `]d` / `[d` | next / previous diagnostic |
 | `<leader>tb` | toggle the blame, remembered across sessions |
+| `<leader>gg` / `<leader>gG` | lazygit at the git root / current working directory |
+| `<leader>gf` / `<leader>gb` / `<leader>gl` | lazygit file or selection history / line blame / commit log |
 | `K` | the definition under the cursor, in a popup |
 | `<C-space>` | completion menu, or its docs, in insert mode |
 
@@ -76,7 +78,8 @@ menus open on the bottom line, `esc esc` or `<C-c>` closes them\
 ~ indent guides ([vis-indent-guides](https://github.com/w0x7y/vis-indent-guides)): a `│` at each indent level in rime's whitespace color (or shaded cells on stock vis, faded into the editor background with `guides.opacity` and optional `guides.background`)\
 ~ git signs against the index, updated as you type: added lines are green, changed lines blue, and the line above removed lines red. shown on the `number`, as a `bar` in the gap before the text, or as the `background` behind the number, all inside vis' own number column. a vis built with [vis-gitsigns' `text_pos.patch`](https://github.com/w0x7y/vis-gitsigns/blob/main/patches/text_pos.patch) also shows the cursor line's last commit after it (`author, 5 days ago - summary`), like gitsigns.nvim's blame. picked in `visrc.lua` or with `:set gitsigns`: this config uses the `number`. the bar and background are the color faded into the theme's background by `opacity`, from 0 to 1: 0.1 here, set in `visrc.lua`, and 0.35 if unset. the index is read on open and save, so a `git add` from a shell shows after the next save\
 ~ [vis-statusbar](https://github.com/w0x7y/vis-statusbar): hides inactive splits' status bars (`hide` here; also supports `blank` and `style`)\
-~ vis-lspc, vis-modal, vis-autoclose, vis-colorizer, vis-format and vis-fzf-open, copied into `plugins/`, their fixes marked `Local patch`. [vis-ts-highlight](https://github.com/w0x7y/vis-ts-highlight), [vis-semantic-tokens](https://github.com/w0x7y/vis-semantic-tokens), [vis-gitsigns](https://github.com/w0x7y/vis-gitsigns), [vis-cursorshape](https://github.com/w0x7y/vis-cursorshape), [vis-diredit](https://github.com/w0x7y/vis-diredit), [vis-smartindent](https://github.com/w0x7y/vis-smartindent), [vis-indent-guides](https://github.com/w0x7y/vis-indent-guides), [vis-cmp](https://github.com/w0x7y/vis-cmp), [vis-peek](https://github.com/w0x7y/vis-peek) and [vis-statusbar](https://github.com/w0x7y/vis-statusbar) are our own (all collected in [vis-plugins-w0x7y](https://github.com/w0x7y/vis-plugins-w0x7y)) and work standalone on any vis config
+~ [vis-lazygit](https://github.com/w0x7y/vis-lazygit): lazygit inside vis, floating over your buffer with `win:text_pos` and `<C-g>` hide or fullscreen on stock vis, synced with the active rime theme\
+~ vis-lspc, vis-modal, vis-autoclose, vis-colorizer, vis-format and vis-fzf-open, copied into `plugins/`, their fixes marked `Local patch`. [vis-ts-highlight](https://github.com/w0x7y/vis-ts-highlight), [vis-semantic-tokens](https://github.com/w0x7y/vis-semantic-tokens), [vis-gitsigns](https://github.com/w0x7y/vis-gitsigns), [vis-cursorshape](https://github.com/w0x7y/vis-cursorshape), [vis-diredit](https://github.com/w0x7y/vis-diredit), [vis-smartindent](https://github.com/w0x7y/vis-smartindent), [vis-indent-guides](https://github.com/w0x7y/vis-indent-guides), [vis-cmp](https://github.com/w0x7y/vis-cmp), [vis-peek](https://github.com/w0x7y/vis-peek), [vis-statusbar](https://github.com/w0x7y/vis-statusbar) and [vis-lazygit](https://github.com/w0x7y/vis-lazygit) are our own (all collected in [vis-plugins-w0x7y](https://github.com/w0x7y/vis-plugins-w0x7y)) and work standalone on any vis config
 
 ![the same c++ with vis's lpeg lexer, with vis-ts-highlight, and with vis-semantic-tokens on top](screenshots/highlighting.png)
 
